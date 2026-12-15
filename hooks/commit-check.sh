@@ -23,7 +23,7 @@ segment=$(printf '%s' "$command" | grep -oE "${git_commit}[^;&|]*" | head -1 || 
 
 # Quoted text, such as a commit message, is not where flags live.
 unquoted=$(printf '%s' "$segment" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
-if printf '%s' "$unquoted" | grep -qE -- '(^|[[:space:]])(--no-verify|-[a-zA-Z]*n[a-zA-Z]*)([[:space:]]|$)'; then
+if grep -qE -- '(^|[[:space:]])(--no-verify|-[a-zA-Z]*n[a-zA-Z]*)([[:space:]]|$)' <<< "$unquoted"; then
     echo "Blocked: git commit with --no-verify. Hooks are never skipped. Fix what the check reports instead." >&2
     exit 2
 fi

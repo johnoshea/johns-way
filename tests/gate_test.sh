@@ -145,3 +145,10 @@ test_compaction_keeps_the_gate() {
     echo '{"hook_event_name": "SessionStart", "session_id": "s1", "source": "compact"}' | "$root/hooks/session-start.sh" >/dev/null
     [ -f "$(gate_file)" ]
 }
+
+test_gate_stays_open_after_a_long_task_notice() {
+    open_gate
+    prompt "$(task_notice other)
+$(long_text)" >/dev/null
+    assert_eq gate "$(cat "$(gate_file)")"
+}

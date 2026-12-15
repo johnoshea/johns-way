@@ -20,12 +20,12 @@ EOF
 
 # Bare python/python3 at command position (start, or after ; && || |)
 # Allows "uv run python ..." because python is then preceded by a space, not a separator.
-if echo "$CMD" | grep -qE '(^|[;&|])[[:space:]]*python3?([[:space:]]|$)'; then
+if grep -qE '(^|[;&|])[[:space:]]*python3?([[:space:]]|$)' <<< "$CMD"; then
     block "direct python/python3 invocation"
 fi
 
 # Any pip subcommand — catches `pip install`, `pip3 install`, `uv pip install`, etc.
-if echo "$CMD" | grep -qE '\bpip3?[[:space:]]+(install|uninstall|sync|freeze|list|show)\b'; then
+if grep -qE '\bpip3?[[:space:]]+(install|uninstall|sync|freeze|list|show)\b' <<< "$CMD"; then
     block "direct pip invocation"
 fi
 

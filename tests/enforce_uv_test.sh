@@ -34,3 +34,10 @@ test_unrelated_commands_are_allowed() {
     hook "ls -la"
     hook "git status"
 }
+
+test_direct_python_is_blocked_at_the_start_of_a_long_command() {
+    code=0; output=$(hook "python3 - <<'END'
+$(long_text)
+END") || code=$?
+    assert_eq 2 "$code"
+}

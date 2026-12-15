@@ -15,7 +15,7 @@ cd "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")"
 
 "$script_dir/cooldown-check.sh" "$PWD"
 
-if just --summary 2>/dev/null | tr ' ' '\n' | grep -qx check; then
+if grep -qx check <<< "$(just --summary 2>/dev/null | tr ' ' '\n')"; then
     just check
 elif [ -f pyproject.toml ]; then
     uv run pytest -q

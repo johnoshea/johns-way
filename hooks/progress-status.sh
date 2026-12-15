@@ -30,7 +30,7 @@ for spec in docs/specs/*.md; do
     next=""
     while IFS= read -r task; do
         number=${task%%.*}
-        if ! printf '%s\n' "$done" | grep -qx "$number"; then
+        if ! grep -qx "$number" <<< "$done"; then
             next=$task
             break
         fi

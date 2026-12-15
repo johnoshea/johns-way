@@ -51,7 +51,7 @@ Stop)
     if [ -f "$gate" ] && grep -q '^crit ' "$gate"; then
         exit 0
     fi
-    if last_message | grep -Eq '^[[:space:]]*crit([[:space:]]+[^[:space:]]+)?[[:space:]]*$'; then
+    if grep -Eq '^[[:space:]]*crit([[:space:]]+[^[:space:]]+)?[[:space:]]*$' <<< "$(last_message)"; then
         open_gate gate
     fi
     ;;
@@ -73,7 +73,7 @@ PreToolUse)
     ;;
 PostToolUse)
     [ "$(field .tool_name)" = Bash ] || exit 0
-    field .tool_input.command | grep -Eq '^[[:space:]]*crit([[:space:]]|$)' || exit 0
+    grep -Eq '^[[:space:]]*crit([[:space:]]|$)' <<< "$(field .tool_input.command)" || exit 0
     # A command that runs in the background answers with its task id in place of output.
     task=$(printf '%s' "$input" | jq -r '.tool_response.backgroundTaskId? // ""')
     [ -n "$task" ] || exit 0
@@ -81,7 +81,7 @@ PostToolUse)
     ;;
 UserPromptSubmit)
     prompt=$(field .prompt)
-    if ! printf '%s' "$prompt" | grep -q '^<task-notification>'; then
+    if ! grep -q '^<task-notification>' <<< "$prompt"; then
         rm -f "$gate"
         exit 0
     fi

@@ -73,3 +73,9 @@ complete_task() {
 Spec: docs/specs/$spec
 Task: $task"
 }
+
+# Prints about 100 KB of text, more than a pipe holds. A reader that exits
+# early makes the writer fail.
+long_text() {
+    yes 'a line of forty characters, more or less' | head -n 2500
+}

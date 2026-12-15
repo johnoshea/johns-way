@@ -38,11 +38,11 @@ lock_packages() {
     '
 }
 
-if printf '%s\n' "$staged" | grep -qx 'uv.lock'; then
+if grep -qx 'uv.lock' <<< "$staged"; then
     old_keys=$( (git show HEAD:uv.lock 2>/dev/null || true) | lock_packages | awk '{print $1, $2}')
     while read -r name version date; do
         [ -n "$name" ] || continue
-        if ! printf '%s\n' "$old_keys" | grep -qxF "$name $version"; then
+        if ! grep -qxF "$name $version" <<< "$old_keys"; then
             echo "pypi $name $version $date"
         fi
     done < <(git show :uv.lock | lock_packages)
