@@ -9,7 +9,7 @@ Use this loop for every code change:
 
 1. Write the test list: the concrete behaviours this change must have, each with the defect its test would catch. For a spec task, use the tests named in the task. For a bug, write one test that reproduces it. If an item is an expected error, ask: could you change the contract so that case is normal? A real failure stays on the list.
 2. Pick one item. Write it as a runnable test.
-3. Run it and watch it fail. Show the failing output. A test that passes at once is testing nothing: fix the test.
+3. Declare the interface the test uses, a signature with an empty body or a field. Then run the test and watch it fail on its assertion. Show the failing output. A failure on a missing name proves nothing. A test that passes at once is testing nothing: fix it or delete it.
 4. Write the least code that makes it pass, along with every earlier test.
 5. Refactor as a separate step, with the tests green before and after. Apply the design-rules skill here.
 6. Cross the item off. Repeat until the list is empty.
@@ -21,6 +21,8 @@ Rules:
 - Scale the loop to the change. For a feature, work through a list. For a one-line fix, write one test. For a change with no new behaviour, such as a rename, write no new test; the existing tests are the check.
 - When a test is hard to write, the interface is wrong. Change the interface before writing a contorted test.
 - Test through the module's interface. A test that reaches past it into internals is testing the wrong shape.
+- When an existing test fails in the refactor step, either behaviour changed or the test depends on internals. If behaviour changed, fix the refactor. Otherwise rewrite the test through the module's interface or delete it. Never edit its assertions to match the new internals.
+- Change or delete an existing assertion only when the test list contains the behaviour change that requires it.
 - Never mock what you own. Fake the boundaries you do not own: the network, the clock, the filesystem, another process.
 - Match the project's existing test layout and naming. Read a neighbouring test file before writing the first test.
 
@@ -46,6 +48,6 @@ Shapes that repeat another test:
 
 Write no test of its own for thin glue or a pass-through wrapper. Such a test would exercise only its fakes.
 
-In review, a test that cannot fail is a blocking finding. A test that repeats another is a note asking for its deletion.
+In review, a test that cannot fail is a blocking finding. A test that repeats another is a note asking for its deletion. An existing assertion changed or deleted without a behaviour change in the spec or design is a blocking finding.
 
 Write no tests in a spike, and never merge it. See the spike skill.
