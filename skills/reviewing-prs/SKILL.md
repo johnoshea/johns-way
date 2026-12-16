@@ -14,7 +14,7 @@ description: Reviewing other people's pull requests with gh. Consult when asked 
 `gh pr diff`, and check the branch out when the diff alone is not enough. Read in this order:
 
 1. **Correctness.** Does it do what is in the description? Missing cases, broken invariants, wrong error handling, races. Run the tests.
-2. **Tests.** Would they fail if the change were reverted. Does each new test pass the deletion test under the What a test proves section of the tdd skill. Does each changed or deleted assertion in an existing test follow from a behaviour change in the description.
+2. **Tests.** Would they fail if the change were reverted. Does each new test pass the deletion test under the What a test proves section of the tdd skill.
 3. **Design.** The design-rules skill applied to the diff, weighted towards what is expensive to change later: interfaces, persisted shapes, boundaries.
 4. Leave **everything else** out unless asked. Style that a formatter or linter would catch is never a comment.
 
