@@ -134,7 +134,7 @@ The commits are the progress record, so the spec is never edited to track progre
 | --- | --- | --- |
 | session-start | SessionStart | Loads the routing skill. Reports unfinished specs and uncommitted changes. Records the session's start time |
 | commit-check | PreToolUse on Bash | Before each `git commit`, runs the dependency cooldown, then the project's check target. Blocks a commit that uses `--no-verify`. Blocks a commit message that has a semicolon or a sentence of more than 25 words |
-| check-in | PostToolUse, PreToolUse, PermissionRequest, UserPromptSubmit, Stop | Once per session, after the agent has worked for 60 minutes, tells the agent to ask you whether medium work should upgrade to full. Leaves out any wait for you of more than five minutes. Set `JOHNS_WAY_CHECKIN_MINUTES` to change the limit |
+| check-in | PostToolUse, PreToolUse, PermissionRequest, UserPromptSubmit, Stop, Interrupt | Once per session, after the agent has worked for 60 minutes, tells the agent to ask you whether medium work should upgrade to full. Leaves out any wait for you of more than five minutes. Set `JOHNS_WAY_CHECKIN_MINUTES` to change the limit |
 | enforce-uv | PreToolUse on Bash | Blocks a command that calls python or pip directly, and tells the agent to use uv |
 | ask-dont-announce | Stop | Blocks a reply in which the agent announces its own decision and invites you to object. Tells the agent to ask you instead |
 | plain-reply | Stop | Blocks a reply that has a semicolon or a sentence of more than 25 words. Also blocks a reply of more than 250 words, unless its first heading is Summary. Tells the agent to rewrite the reply |

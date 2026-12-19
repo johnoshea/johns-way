@@ -147,7 +147,16 @@ Only the user ends a brainstorm, and the model gives a design only when the user
 
 **Session check-in.** One script, `check-in.sh`, measures how long the agent has worked in the session, and compares that time with a limit. The limit is the value of the `JOHNS_WAY_CHECKIN_MINUTES` environment variable, or 60 by default. On the first PostToolUse event after the working time passes the limit, the script sends one message to the model: if a medium task is in progress, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. The script sends the message once per session, as `additionalContext`, which PostToolUse supports.
 
-Time that the agent spends waiting for the user is left out. The script also runs on Stop, PermissionRequest, PreToolUse, and UserPromptSubmit. A wait starts when the turn ends, when a permission prompt appears, and when the model calls the question tool. The wait ends at the next of those events. When the wait was longer than five minutes, the script moves the recorded start time forward by the length of the wait. After the user approves a permission prompt, the wait ends only when the command finishes, so the run time of that command is part of the wait. The check-in counts working time because, on clock time, it was sent mostly after the user had been away.
+Time that the agent spends waiting for the user is left out. The script also runs on Stop, Interrupt, PermissionRequest, PreToolUse, and UserPromptSubmit. A wait starts at any of these events:
+
+- Stop, when the turn ends.
+- Interrupt, when the user stops the turn. Claude Code sends Interrupt from version 2.1.335.
+- PermissionRequest, when a permission prompt appears.
+- PreToolUse on the question tool, when the model asks the user a question.
+
+The wait ends at the next event that the script runs on: PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, or Interrupt. When the wait was longer than five minutes, the script moves the recorded start time forward by the length of the wait. A short wait is part of working with the agent, such as reading a reply or answering a question. A long wait means the user was away.
+
+After the user approves a permission prompt, the wait ends only when the command finishes, so the run time of that command is part of the wait. The check-in counts working time because, on clock time, it was sent mostly after the user had been away.
 
 The start times are stored under the plugin's data directory, one file per session id. A compaction is part of the same sitting, so the start time is kept. Startup, resume, clear, and fork reset it.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for hooks/check-in.sh, the PostToolUse session check-in.
+# Tests for hooks/check-in.sh, the session check-in.
 # tests/run.sh sets CLAUDE_PLUGIN_DATA to a fresh directory for every test.
 
 root=${root:?set by tests/run.sh}
@@ -70,7 +70,7 @@ test_a_long_wait_for_the_user_after_a_turn_is_not_counted() {
 }
 
 test_a_wait_of_under_five_minutes_is_counted() {
-    started_minutes_ago 70
+    started_minutes_ago 62
     event_minutes_ago 30 "$stop_event"
     event_minutes_ago 27 "$prompt_event"
     assert_contains "$(check_in)" "Session check-in"
@@ -105,4 +105,30 @@ test_a_new_session_drops_a_wait_left_by_the_last_one() {
     event_minutes_ago 30 "$stop_event"
     echo '{"hook_event_name": "SessionStart", "session_id": "s1", "source": "clear"}' | "$root/hooks/session-start.sh" >/dev/null
     assert_contains "$(JOHNS_WAY_CHECKIN_MINUTES=0 check_in)" "Session check-in"
+}
+
+test_a_long_wait_after_an_interrupt_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "Interrupt", "session_id": "s1", "source": "user", "reason": "stop"}'
+    event_minutes_ago 10 "$prompt_event"
+    assert_eq "" "$(check_in)"
+}
+
+test_the_check_in_is_delivered_only_on_post_tool_use() {
+    started_minutes_ago 61
+    assert_eq "" "$(printf '%s' "$prompt_event" | "$root/hooks/check-in.sh")"
+    assert_contains "$(check_in)" "Session check-in"
+}
+
+test_text_in_a_state_file_is_never_run_as_a_command() {
+    started_minutes_ago 70
+    # The file names are literal: bash arithmetic would run the command inside them.
+    # shellcheck disable=SC2016
+    echo 'a[$(touch ran-from-waiting)]' > "$CLAUDE_PLUGIN_DATA/sessions/s1.waiting"
+    check_in >/dev/null
+    # shellcheck disable=SC2016
+    echo 'a[$(touch ran-from-start)]' > "$CLAUDE_PLUGIN_DATA/sessions/s1.start"
+    check_in >/dev/null
+    [ ! -e ran-from-waiting ]
+    [ ! -e ran-from-start ]
 }
