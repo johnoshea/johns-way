@@ -4,14 +4,16 @@
 # about any medium task in progress.
 #
 # Time the agent spends waiting for the user is left out. A wait starts when
-# the turn ends or the user interrupts it, when a permission prompt appears,
-# and when the model asks a question. It ends at the next hook event.
+# the turn ends, when an API error or the user stops the turn, when a
+# permission prompt appears, and when the model asks a question. It ends at the
+# next hook event.
 # session-start.sh records the session's start time, and a wait of more than
 # five minutes moves that start time forward by the length of the wait.
 #
-# The script runs on Stop, Interrupt, UserPromptSubmit, PermissionRequest,
-# PreToolUse, and PostToolUse. It delivers the check-in on PostToolUse, the one
-# of those events where additionalContext reaches the model mid-turn.
+# The script runs on Stop, StopFailure, Interrupt, UserPromptSubmit,
+# PermissionRequest, PreToolUse, and PostToolUse. It delivers the check-in on
+# PostToolUse, the one of those events where additionalContext reaches the
+# model mid-turn.
 # Tests set JOHNS_WAY_NOW to a time in epoch seconds in place of the clock.
 set -euo pipefail
 
@@ -54,7 +56,7 @@ fi
 
 # The question tool is AskUserQuestion in Claude Code and request_user_input in Codex.
 case "$event $tool" in
-"Stop "* | "Interrupt "* | "PermissionRequest "* | "PreToolUse AskUserQuestion" | "PreToolUse request_user_input")
+"Stop "* | "StopFailure "* | "Interrupt "* | "PermissionRequest "* | "PreToolUse AskUserQuestion" | "PreToolUse request_user_input")
     echo "$now" > "$waiting_file"
     ;;
 esac

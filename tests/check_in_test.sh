@@ -132,3 +132,10 @@ test_text_in_a_state_file_is_never_run_as_a_command() {
     [ ! -e ran-from-waiting ]
     [ ! -e ran-from-start ]
 }
+
+test_a_long_wait_after_an_api_error_ends_the_turn_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "StopFailure", "session_id": "s1", "error": "rate_limit"}'
+    event_minutes_ago 10 "$prompt_event"
+    assert_eq "" "$(check_in)"
+}
