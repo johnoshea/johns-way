@@ -49,6 +49,14 @@ Criteria: the request is a question, and the output is an answer rather than cod
 
 Process: see [Spikes](#spikes).
 
+### Brainstorm
+
+Criteria: the user asks to brainstorm, explore, or validate ideas, and the output is a settled concept rather than code or a design.
+
+Process: the brainstorming skill. Many turns in plain chat, one topic per turn. The user ends it.
+
+Documents: none. No file is written until the user ends the brainstorm.
+
 ### Downgrade and upgrade
 
 Downgrade: at any point, if the remaining work fits a smaller class, say so in one line and continue on the smaller path. The user can request a downgrade at any time by naming the smaller path. The model drops to it at once, without asking.
@@ -90,6 +98,8 @@ Each entry gives the trigger, what the skill does, and what it produces.
 **issues.** Filing, reading, and updating GitHub issues. An issue is the input to requirements when one exists. Issues hold deferred work: found while working, out of scope, or blocked. The spec's task list holds work being done now. Work is in one place or the other, never both. Feature issues carry acceptance criteria written as a test list. The plainly skill rewrites each title, body, and comment before posting.
 
 **spike.** See [Spikes](#spikes).
+
+**brainstorming.** Brainstorm path. A brainstorm widens the set of ideas and tests them before anything is chosen. The requirements skill has the opposite goal: it reaches a design in as few rounds as possible, asks only about decisions that are expensive to reverse, and states a default for the rest. A request to explore that is put on requirements gets a complete design in the first message and questions about details. The first message of a brainstorm gives the idea as understood and a list of topics, and holds back any design. Each turn takes one topic in under 200 words: two or three ideas that differ in kind, each with its cost, a challenge to a weak assumption, and one open question. The question is asked in plain chat, without AskUserQuestion and without a recommended answer. A chooser turns an open question into a pick between the model's options. The model says which idea it favours only when asked, and disagrees with reasons at any time. No file is written during a brainstorm, memory notes included. Only the user ends a brainstorm. When two turns in a row add nothing new, the model says so and lists the topics still untouched. At the end the model writes back what was settled, what was dropped, and what is still open, and asks with AskUserQuestion whether that account is correct. The next request is routed as a new request, with the settled ideas as the input to requirements. These rules live in a skill because a hook has no record of the path.
 
 **domain-language.** Whenever a term is discussed, a class or function with domain meaning is added, or CONTEXT.md is edited. Adapted from Matt Pocock's domain-modeling skill. See [Domain language](#domain-language).
 

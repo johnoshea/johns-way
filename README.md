@@ -54,6 +54,7 @@ Every request is classified onto a path before work starts. The agent picks the 
 | Medium | An interface, a second module, or a persisted shape changes in a flow that already exists | A design in one chat message, test-first commits, then a review |
 | Full | A new flow or subsystem, or a decision that is expensive to reverse | Requirements, a spec with an ordered task list, one commit per task, then a review |
 | Spike | The request is a question | Throwaway code on a branch, a one-paragraph answer, and the branch deleted |
+| Brainstorm | The user asks to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn, with no files written until the user ends it |
 
 Moving to a larger path needs one of three triggers and the user's confirmation: the change reaches a second module's interface, a persisted data shape changes, or a decision that is expensive to reverse appears.
 
@@ -80,6 +81,7 @@ Git is the progress record, and the spec is never edited to track it. At the sta
 | design-rules | Shaping an interface or judging a diff for complexity |
 | domain-language | Keeping the project's glossary in `CONTEXT.md` |
 | spike | Answering a feasibility question with throwaway code |
+| brainstorming | Exploring and testing ideas before any design. One topic per turn, differing ideas, one open question, and the user decides when it ends |
 | issues | Filing and reading GitHub issues |
 | pull-requests | Writing a pull request |
 | reviewing-prs | Reviewing other people's pull requests |

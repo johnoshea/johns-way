@@ -1,6 +1,6 @@
 # Glossary
 
-**Path**: the size class a request is worked on, one of small, medium, full, or spike, each with its own process.
+**Path**: the size class a request is worked on, one of small, medium, full, spike, or brainstorm, each with its own process.
 _Avoid_: tier, mode, track, level.
 
 **Routing**: classifying a request onto a path before work starts.
@@ -14,6 +14,9 @@ _Avoid_: de-escalate, demote.
 
 **Purpose**: the outcome the user is after, who it is for, and how the user will tell it worked.
 _Avoid_: intent, goal, motivation.
+
+**Brainstorm**: a conversation of many turns that widens the set of ideas and tests them before any design, ended only by the user.
+_Avoid_: ideation, discovery, exploration phase.
 
 **Spec**: the one file per full-path feature, under `docs/specs/`, holding the design and its ordered task list.
 _Avoid_: plan, design doc, RFC.

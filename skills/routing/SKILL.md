@@ -19,15 +19,15 @@ Classify every request before starting work. If the user names a path, use it as
 
 **Spike.** The request is a question and the output is an answer rather than code to keep. The spike skill.
 
+**Brainstorm.** The user asks to brainstorm, explore, or validate ideas, and the output is a settled concept. The brainstorming skill. Write no files and start no design until the user ends the brainstorm.
+
 Any bug, failing test, or unexpected behaviour: the debugging skill before any fix, on whichever path the fix then takes.
 
 ## Changing path
 
 Downgrade whenever the remaining work fits a smaller path: say so in one line and continue. When the user names a smaller path, drop to it at once.
 
-Upgrade only on one of these triggers: the change includes a second module's interface; the change includes a persisted data shape; you find a decision that is expensive to reverse. State the trigger and ask with AskUserQuestion whether to step up. Stay on the current path until the user confirms. A feeling that the work is getting complex is never a trigger.
-
-When you receive the session check-in message during a medium task, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full.
+Upgrade only on one of these triggers: the change includes a second module's interface; the change includes a persisted data shape; you find a decision that is expensive to reverse. State the trigger and ask with AskUserQuestion whether to step up. Stay on the current path until the user confirms. A feeling that the work is getting complex is never a trigger. When you receive the session check-in message during a medium task, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full.
 
 ## Subagents
 
