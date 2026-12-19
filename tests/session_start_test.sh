@@ -37,3 +37,12 @@ test_falls_back_to_the_working_directory_without_cwd_in_the_input() {
     context=$(echo '{}' | "$root/hooks/session-start.sh" | jq -r '.hookSpecificOutput.additionalContext')
     assert_contains "$context" "Tracked files with uncommitted changes: 1"
 }
+
+test_without_a_plugin_data_directory_records_no_start_time() {
+    context=$(unset CLAUDE_PLUGIN_DATA
+        echo '{"hook_event_name": "SessionStart", "session_id": "s1"}' \
+            | TMPDIR=$PWD "$root/hooks/session-start.sh" \
+            | jq -r '.hookSpecificOutput.additionalContext')
+    assert_contains "$context" "# Routing"
+    [ ! -e johns-way ]
+}

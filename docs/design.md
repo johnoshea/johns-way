@@ -192,6 +192,8 @@ enforce-uv and ask-dont-announce were hooks in the user's settings.json before t
 
 The SessionStart hook removes the state file on startup, resume, clear, and fork, and keeps it on compaction. Codex supplies the same four events and the same `prompt` field. Codex has no notices for finished background tasks, so in Codex the script never keeps the gate open for a notice and never records a crit run. The gate is a hook because a written rule was not enough: the model treats a task notice as a prompt and starts work on it.
 
+**Session state.** The gate hook, the check-in hook, and the SessionStart hook keep session state only under `CLAUDE_PLUGIN_DATA`. Both hosts set that variable to a directory that belongs to the user. When the variable is unset, the three scripts keep no state, so the session has no gate and no check-in. A temporary directory is never used, because another user on the machine could write state files there.
+
 **No Stop hook for uncommitted changes.** A Stop hook could block the model from ending its turn while tracked files have uncommitted changes. The plugin has no such hook. The commit check already ensures that every commit passes the tests. The model also has good reasons to stop with uncommitted changes: when it asks about a spec amendment, and after a failed fix.
 
 ## Spec format

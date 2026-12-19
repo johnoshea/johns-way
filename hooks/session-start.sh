@@ -11,10 +11,11 @@ cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 [ -n "$cwd" ] || cwd=$PWD
 
 # Compaction continues the same sitting, so the check-in clock keeps running.
+# Session state is kept only in the plugin data directory, which belongs to the user.
 session_id=$(printf '%s' "$input" | jq -r '.session_id // empty')
 started_by=$(printf '%s' "$input" | jq -r '.source // empty')
-if [ -n "$session_id" ] && [ "$started_by" != compact ]; then
-    sessions=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/johns-way}/sessions
+if [ -n "$session_id" ] && [ "$started_by" != compact ] && [ -n "${CLAUDE_PLUGIN_DATA:-}" ]; then
+    sessions=$CLAUDE_PLUGIN_DATA/sessions
     mkdir -p "$sessions"
     date +%s > "$sessions/$session_id.start"
     rm -f "$sessions/$session_id.notified" "$sessions/$session_id.waiting" "$sessions/$session_id.gate"

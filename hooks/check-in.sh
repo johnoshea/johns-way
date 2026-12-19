@@ -23,7 +23,9 @@ session_id=$(printf '%s' "$input" | jq -r '.session_id // empty')
 event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty')
 tool=$(printf '%s' "$input" | jq -r '.tool_name // empty')
 
-sessions=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/johns-way}/sessions
+# Session state is kept only in the plugin data directory, which belongs to the user.
+[ -n "${CLAUDE_PLUGIN_DATA:-}" ] || exit 0
+sessions=$CLAUDE_PLUGIN_DATA/sessions
 start_file=$sessions/$session_id.start
 waiting_file=$sessions/$session_id.waiting
 notified_file=$sessions/$session_id.notified

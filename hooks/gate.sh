@@ -17,7 +17,9 @@ event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty')
 session_id=$(printf '%s' "$input" | jq -r '.session_id // empty')
 [ -n "$session_id" ] || exit 0
 
-sessions=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/johns-way}/sessions
+# Session state is kept only in the plugin data directory, which belongs to the user.
+[ -n "${CLAUDE_PLUGIN_DATA:-}" ] || exit 0
+sessions=$CLAUDE_PLUGIN_DATA/sessions
 gate=$sessions/$session_id.gate
 
 field() {

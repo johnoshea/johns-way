@@ -139,3 +139,9 @@ test_a_long_wait_after_an_api_error_ends_the_turn_is_not_counted() {
     event_minutes_ago 10 "$prompt_event"
     assert_eq "" "$(check_in)"
 }
+
+test_without_a_plugin_data_directory_no_state_is_read() {
+    mkdir -p johns-way/sessions
+    echo $(( $(date +%s) - 70 * 60 )) > johns-way/sessions/s1.start
+    assert_eq "" "$(unset CLAUDE_PLUGIN_DATA; TMPDIR=$PWD check_in)"
+}

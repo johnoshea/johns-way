@@ -158,3 +158,14 @@ test_gate_stays_open_after_a_long_task_notice() {
 $(long_text)" >/dev/null
     assert_eq gate "$(cat "$(gate_file)")"
 }
+
+test_without_a_plugin_data_directory_no_gate_is_opened() {
+    (unset CLAUDE_PLUGIN_DATA; TMPDIR=$PWD stop_with_message "    crit docs/specs/x.md")
+    [ ! -e johns-way ]
+}
+
+test_without_a_plugin_data_directory_a_gate_file_in_the_temp_directory_blocks_nothing() {
+    mkdir -p johns-way/sessions
+    echo gate > johns-way/sessions/s1.gate
+    (unset CLAUDE_PLUGIN_DATA; TMPDIR=$PWD pre_tool Bash '{"command": "ls"}')
+}
