@@ -33,7 +33,7 @@ Criteria: the change is to an interface, a second module, or a persisted shape, 
 
 Process: one round of questions, usually. The design is one chat message: purpose, approach, any new interface in one line, files touched, tests. If the design includes a choice, ask it with AskUserQuestion and wait. When there is one obvious approach, start implementation. TDD. Review. Definition of done.
 
-Documents: none. There is no limit on commits. After a set time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues at full scope. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
+Documents: none. There is no limit on commits. After a set amount of working time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues at full scope. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
 
 ### Full
 
@@ -145,7 +145,9 @@ Only the user ends a brainstorm, and the model gives a design only when the user
 
 **SessionStart.** Matcher `startup|resume|clear|compact|fork`. The hook prints the routing skill in full. It then prints the progress status: for each spec under `docs/specs/`, the task count and the completed count, and the next task for any unfinished spec. It then prints a one-line summary of uncommitted changes to tracked files, when there are any. It records the session's start time for the check-in hook.
 
-**Session check-in.** A PostToolUse hook on every tool compares the time since the session started with a limit. The limit is the value of the `JOHNS_WAY_CHECKIN_MINUTES` environment variable, or 60 by default. The first time the session passes the limit, the hook sends one message to the model: if a medium task is in progress, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. The hook sends the message once per session, as `additionalContext`, which PostToolUse supports.
+**Session check-in.** One script, `check-in.sh`, measures how long the agent has worked in the session, and compares that time with a limit. The limit is the value of the `JOHNS_WAY_CHECKIN_MINUTES` environment variable, or 60 by default. On the first PostToolUse event after the working time passes the limit, the script sends one message to the model: if a medium task is in progress, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. The script sends the message once per session, as `additionalContext`, which PostToolUse supports.
+
+Time that the agent spends waiting for the user is left out. The script also runs on Stop, PermissionRequest, PreToolUse, and UserPromptSubmit. A wait starts when the turn ends, when a permission prompt appears, and when the model calls the question tool. The wait ends at the next of those events. When the wait was longer than five minutes, the script moves the recorded start time forward by the length of the wait. After the user approves a permission prompt, the wait ends only when the command finishes, so the run time of that command is part of the wait. The check-in counts working time because, on clock time, it was sent mostly after the user had been away.
 
 The start times are stored under the plugin's data directory, one file per session id. A compaction is part of the same sitting, so the start time is kept. Startup, resume, clear, and fork reset it.
 

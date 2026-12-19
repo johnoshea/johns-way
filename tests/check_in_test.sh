@@ -53,3 +53,56 @@ test_session_start_records_the_start_and_clears_a_previous_notification() {
     [ ! -f "$CLAUDE_PLUGIN_DATA/sessions/s1.notified" ]
     assert_eq "" "$(check_in)"
 }
+
+# Sends hook event JSON $2 to check-in.sh as if it arrived $1 minutes ago.
+event_minutes_ago() {
+    printf '%s' "$2" | JOHNS_WAY_NOW=$(( $(date +%s) - $1 * 60 )) "$root/hooks/check-in.sh" >/dev/null
+}
+
+stop_event='{"hook_event_name": "Stop", "session_id": "s1"}'
+prompt_event='{"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "carry on"}'
+
+test_a_long_wait_for_the_user_after_a_turn_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 "$stop_event"
+    event_minutes_ago 10 "$prompt_event"
+    assert_eq "" "$(check_in)"
+}
+
+test_a_wait_of_under_five_minutes_is_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 "$stop_event"
+    event_minutes_ago 27 "$prompt_event"
+    assert_contains "$(check_in)" "Session check-in"
+}
+
+test_a_long_wait_for_an_answer_to_a_question_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "PreToolUse", "session_id": "s1", "tool_name": "AskUserQuestion"}'
+    assert_eq "" "$(check_in)"
+}
+
+test_a_long_wait_for_an_answer_in_codex_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "PreToolUse", "session_id": "s1", "tool_name": "request_user_input"}'
+    assert_eq "" "$(check_in)"
+}
+
+test_a_long_wait_at_a_permission_prompt_is_not_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "PermissionRequest", "session_id": "s1", "tool_name": "Bash"}'
+    assert_eq "" "$(check_in)"
+}
+
+test_a_slow_command_is_counted() {
+    started_minutes_ago 70
+    event_minutes_ago 30 '{"hook_event_name": "PreToolUse", "session_id": "s1", "tool_name": "Bash"}'
+    assert_contains "$(check_in)" "Session check-in"
+}
+
+test_a_new_session_drops_a_wait_left_by_the_last_one() {
+    started_minutes_ago 70
+    event_minutes_ago 30 "$stop_event"
+    echo '{"hook_event_name": "SessionStart", "session_id": "s1", "source": "clear"}' | "$root/hooks/session-start.sh" >/dev/null
+    assert_contains "$(JOHNS_WAY_CHECKIN_MINUTES=0 check_in)" "Session check-in"
+}

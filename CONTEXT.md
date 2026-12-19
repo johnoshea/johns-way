@@ -39,7 +39,7 @@ _Avoid_: pre-commit, validation, gate.
 **Cooldown**: the rule that a dependency version is adopted only once it is 14 days old.
 _Avoid_: quarantine, embargo, waiting period.
 
-**Session check-in**: the one message per session, after a time limit, with the question of whether to upgrade medium work to full.
+**Session check-in**: the one message per session, after a limit of working time, with the question of whether to upgrade medium work to full.
 _Avoid_: reminder, timer, nudge.
 
 **Gate**: a point where work stops and waits for the user: the crit round on a spec, the crit round on the review findings, and any question asked with AskUserQuestion. The gate hook blocks tool calls while a gate is open.
