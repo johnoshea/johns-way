@@ -19,7 +19,7 @@ Classify every request before starting work. If the user names a path, use it as
 
 **Spike.** The request is a question and the output is an answer rather than code to keep. The spike skill.
 
-**Brainstorm.** The user asks to brainstorm, explore, or validate ideas, and the output is a settled concept. The brainstorming skill. Write no files and start no design until the user ends the brainstorm.
+**Brainstorm.** The user asks to brainstorm, explore, or validate ideas, and the output is settled ideas. The brainstorming skill. Write no files and start no design until the user ends the brainstorm.
 
 Any bug, failing test, or unexpected behaviour: the debugging skill before any fix, on whichever path the fix then takes.
 
