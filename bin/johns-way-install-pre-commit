@@ -5,8 +5,9 @@
 #
 # The installed hook finds the current copy of the plugin at commit time:
 # the development link in the skills directory, else the newest version in
-# the plugin cache, else the copy this installer ran from. A cached version
-# is removed some time after an update, so its path cannot be fixed in.
+# the Claude Code plugin cache, else the newest version in the Codex plugin
+# cache, else the copy this installer ran from. A host removes a cached
+# version some time after an update, so the hook never stores its path.
 set -euo pipefail
 
 hook=$(git rev-parse --git-path hooks/pre-commit)
@@ -22,9 +23,12 @@ cat > "$hook" <<EOF
 #!/usr/bin/env bash
 # Installed by johns-way. Runs the same check as the plugin's commit hook,
 # from the current copy of the plugin: the development link, else the newest
-# installed version, else the copy this hook was installed from.
-newest=\$(ls -d "\$HOME"/.claude/plugins/cache/*/johns-way/*/ 2>/dev/null | sort -V | tail -n 1)
-for check in "\$HOME/.claude/skills/johns-way/hooks/check.sh" "\${newest:+\${newest}hooks/check.sh}" "$check"; do
+# version installed in Claude Code, else the newest version installed in
+# Codex, else the copy this hook was installed from.
+newest() { ls -d "\$1"/plugins/cache/*/johns-way/*/ 2>/dev/null | sort -V | tail -n 1; }
+claude=\$(newest "\$HOME/.claude")
+codex=\$(newest "\$HOME/.codex")
+for check in "\$HOME/.claude/skills/johns-way/hooks/check.sh" "\${claude:+\${claude}hooks/check.sh}" "\${codex:+\${codex}hooks/check.sh}" "$check"; do
     [ -n "\$check" ] && [ -x "\$check" ] && exec "\$check" "\$(git rev-parse --show-toplevel)"
 done
 echo "johns-way is not installed, so its pre-commit check cannot run. Install the plugin, or remove \$0." >&2

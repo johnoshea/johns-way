@@ -66,6 +66,15 @@ test_hook_runs_the_newest_cached_version() {
     assert_contains "$(failed_commit_output)" "ran 0.10.0"
 }
 
+test_hook_runs_the_newest_version_in_the_codex_cache() {
+    make_repo
+    export HOME=$PWD/home
+    stub_check "$HOME/.codex/plugins/cache/johns-way/johns-way/0.9.0/hooks/check.sh" "ran codex 0.9.0"
+    stub_check "$HOME/.codex/plugins/cache/johns-way/johns-way/0.10.0/hooks/check.sh" "ran codex 0.10.0"
+    install >/dev/null
+    assert_contains "$(failed_commit_output)" "ran codex 0.10.0"
+}
+
 test_hook_falls_back_to_the_copy_it_was_installed_from() {
     make_repo
     export HOME=$PWD/home

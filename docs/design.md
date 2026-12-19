@@ -159,7 +159,7 @@ When the repository's own pre-commit hook is the one this plugin installed, git 
 
 **Repo pre-commit hook.** `johns-way-install-pre-commit` is on the Bash PATH while the plugin is enabled. It installs a git pre-commit hook in the current repository, so that commits made by hand pass the same check. Both hooks call one script. The install-pre-commit skill runs the installer.
 
-At commit time, the installed hook looks for the current copy of the plugin in three places, in order: the development link in the skills directory, the newest version in the plugin cache, and the copy it was installed from. Claude Code removes a cached version some time after an update, so the hook never stores the path of a cached version.
+At commit time, the installed hook looks for the current copy of the plugin in four places, in order: the development link in the skills directory, the newest version in the Claude Code plugin cache, the newest version in the Codex plugin cache, and the copy it was installed from. A host removes a cached version some time after an update, so the hook never stores the path of a cached version.
 
 **enforce-uv.** PreToolUse on Bash. Blocks a command that calls python, python3, or pip directly, and tells the model to use uv.
 
