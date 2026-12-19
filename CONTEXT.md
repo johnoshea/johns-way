@@ -67,5 +67,5 @@ _Avoid_: deployment, release.
 
 A **Spec** contains many **Tasks**, and each **Task** is completed by one commit with **Trailers**.
 A **Spec**'s Problem paragraph contains the **Purpose**.
-Each request is on one **Path**. Claude chooses it during **Routing**, and changes it with an **Upgrade** or a **Downgrade**.
+Each request is on one **Path**. The agent chooses it during **Routing**, and changes it with an **Upgrade** or a **Downgrade**.
 The **Check** is the **Cooldown** followed by the **Check target**.

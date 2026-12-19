@@ -4,7 +4,7 @@
 # John's rule (global CLAUDE.md, "Human review gates"): when a choice is his to
 # make, ask it with AskUserQuestion and wait. Announcing a pick and inviting an
 # objection is not asking — he may not see it, and interrupting costs him far
-# more than one turn costs Claude.
+# more than one turn costs the model.
 #
 # This reads only the MOST RECENT assistant message. Matching the whole
 # transcript would fire forever once any of these phrases appeared, including
@@ -14,8 +14,8 @@ set -uo pipefail
 script_dir=$(cd "$(dirname "$0")" && pwd)
 input=$(cat)
 
-# stop_hook_active means this hook already blocked once and Claude is coming
-# back round. Blocking again is how a Stop hook turns into an infinite loop.
+# stop_hook_active means a Stop hook already blocked this turn once, and the
+# model is ending it again. A second block would start an endless loop.
 active=$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null) || exit 0
 [ "$active" = "true" ] && exit 0
 

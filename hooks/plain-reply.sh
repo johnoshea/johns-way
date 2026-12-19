@@ -15,8 +15,8 @@ set -uo pipefail
 script_dir=$(cd "$(dirname "$0")" && pwd)
 input=$(cat)
 
-# stop_hook_active means a Stop hook already blocked once and Claude is
-# coming back round. Blocking again is how a Stop hook becomes a loop.
+# stop_hook_active means a Stop hook already blocked this turn once, and the
+# model is ending it again. A second block would start an endless loop.
 active=$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null) || exit 0
 [ "$active" = "true" ] && exit 0
 

@@ -9,7 +9,7 @@ Work in the main context. Use the tdd skill for every change and the design-rule
 
 ## Full path: the spec's task list
 
-The spec is committed before the first task. Work the tasks in its Tasks section in order. One task is one commit. Nothing in the spec is edited to track progress; the commits are the record.
+The spec is committed before the first task. Work the tasks in its Tasks section in order. One task is one commit. Never edit the spec to track progress. The commits are the record.
 
 Add two trailers to each task's commit. The SessionStart hook reads them to compute progress:
 
@@ -22,13 +22,13 @@ Commit each coherent piece as soon as it is green, with no trailers. When you re
 
 ## Every commit
 
-- The commit check hook runs the dependency cooldown and the project's check target. A failing check is fixed, never skipped.
-- If README.md, CLAUDE.md, or CONTEXT.md is out of date after a code change, update it in the same commit. Add a new domain term to CONTEXT.md in the commit where it is first used; see the domain-language skill.
+- The commit check hook runs the dependency cooldown and the project's check target. Fix a failing check. Never skip it.
+- If README.md, CLAUDE.md, or CONTEXT.md is out of date after a code change, update it in the same commit. Add a new domain term to CONTEXT.md in the commit where it is first used. See the domain-language skill.
 - Commit straight to main. Put work too big for one releasable commit behind a feature flag, never on a long-lived branch.
 
 ## Resuming
 
-The SessionStart hook prints any spec with unfinished tasks, its next task, and any uncommitted changes. Confirm the next task in one line and continue. Uncommitted changes from a previous session are read, never discarded: work out which task they belong to, finish it, and commit.
+The SessionStart hook prints any spec with unfinished tasks, its next task, and any uncommitted changes. Confirm the next task in one line and continue. Read uncommitted changes from a previous session, and never discard them. Work out which task they belong to, finish it, and commit.
 
 ## When the spec is wrong
 

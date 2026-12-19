@@ -1,8 +1,25 @@
 # johns-way
 
-A Claude Code and Codex plugin that gives the agent one fixed way of working on a codebase. It sizes every request before starting, writes a test before the code, writes a one-page spec before large work, records progress in git, reviews finished work with fresh eyes, and sends every commit message to a reader with no session context before committing. Hooks enforce the mechanical rules: every commit passes the project's checks, every commit message and every reply reads in short sentences, no dependency under 14 days old gets in, Python runs through uv, and a decision that belongs to the user is asked rather than announced.
+johns-way is a plugin for Claude Code and Codex. It gives the agent one fixed way of working on a codebase.
 
-It is built for one person working alone and committing straight to main. It is opinionated. The [design](docs/design.md) says what it does and why.
+With the plugin installed, the agent:
+
+- puts every request on a path before it starts work
+- writes a test before it writes the code
+- writes a one-page spec before large work
+- makes one commit per task, so that git is the progress record
+- hands finished work to a second agent for review
+- rewrites every commit message in plain language before it commits
+
+Hooks enforce the rules that a script can check:
+
+- Every commit passes the project's checks.
+- Commit messages and replies use short sentences.
+- A dependency version is at least 14 days old.
+- Python runs through uv.
+- The agent asks you about any decision that is yours to make.
+
+The plugin is for one person who works alone and commits straight to main. It is opinionated. Read the [design](docs/design.md) for what the plugin does and why.
 
 ## Install
 
@@ -13,24 +30,40 @@ Add this repository as a marketplace, then install the plugin from it:
     /plugin marketplace add johnoshea/johns-way
     /plugin install johns-way@johns-way
 
-Skills are then available as `/johns-way:<skill>`, and the routing rules load at the start of every session.
+Each skill is then available as `/johns-way:<skill>`. The SessionStart hook loads the routing rules at the start of every session.
 
-The hooks need `bash`, `git`, and `jq`. The dependency cooldown needs `curl` for PyPI and `gh` for GitHub Actions. Python projects need `uv`, and projects with a justfile need `just`.
+Install these tools:
+
+- `bash`, `git`, and `jq`, for the hooks
+- `curl` and `gh`, for the dependency cooldown, which looks up release dates on PyPI and GitHub
+- `uv`, for Python projects
+- `just`, for projects with a justfile
+- `crit`, for the spec and review gates
 
 ### Codex
 
-Use a current Codex CLI with `codex plugin` support (tested with 0.153.4). Add this repository as a marketplace and install:
+Use a Codex CLI that has the `codex plugin` command. The plugin was tested with version 0.153.4. Add this repository as a marketplace, then install the plugin from it:
 
     codex plugin marketplace add johnoshea/johns-way
     codex plugin add johns-way@johns-way
 
-Start a new thread after installation. In the CLI, open `/hooks` and review and trust the plugin hooks; installation alone does not enable their execution. Start another new thread after trusting them so the SessionStart hook loads routing. In the app, ask to use johns-way or choose its skills from the composer. In the CLI, use the skill picker (`$`) to select a bundled skill.
+Codex runs a plugin's hooks only after you trust them. After you install the plugin:
 
-The same skills and hooks serve both hosts. Codex receives routing and progress through SessionStart, checks shell commands through PreToolUse, and reads the final message directly for the Stop checks. Codex uses its own question tools and a fresh general subagent with the bundled reviewer instructions. It does not register the Claude named reviewer profile. If subagents are unavailable, the review needs a separate thread. The skills locate helper commands inside the plugin when `bin/` is not on PATH.
+1. Start a new thread.
+2. In the CLI, open `/hooks`, review the plugin's hooks, and trust them.
+3. Start another new thread, so that the SessionStart hook loads the routing rules.
 
-Hook enforcement requires a Codex build and surface that supports plugin hooks, plus explicit hook trust. Skills remain usable without hooks, but routing must then be invoked explicitly and mechanical checks are not automatic. Use the same hook prerequisites listed above; `crit` must also be installed for the spec and review gates.
+In the CLI, select a skill with the skill picker (`$`). In the app, ask Codex to use johns-way, or choose a skill from the composer.
 
-To update a public installation:
+Both hosts use the same skills and hooks. Codex differs from Claude Code in three ways:
+
+- Where a skill names AskUserQuestion, Codex uses its own question tool.
+- For the review, Codex starts a general subagent and gives it the instructions in `agents/reviewer.md`. Codex has no named reviewer agent. If your Codex has no subagents, run the review in a separate thread.
+- When `bin/` is off the PATH, the agent runs each helper command by its path inside the plugin.
+
+The hooks run only in a Codex build that supports plugin hooks, and only after you trust them. Without the hooks, the skills still work. You then ask for the routing skill yourself, and no script enforces the mechanical rules. Install the same tools as for Claude Code.
+
+To update a copy installed from the public marketplace:
 
     codex plugin marketplace upgrade johns-way
     codex plugin add johns-way@johns-way
@@ -40,89 +73,109 @@ Then start a new thread and review any changed hooks. To uninstall:
     codex plugin remove johns-way@johns-way
     codex plugin marketplace remove johns-way
 
-See the official [plugin packaging](https://developers.openai.com/plugins/build/plugins) and [hook setup](https://learn.chatgpt.com/docs/hooks) documentation.
+OpenAI documents [plugin packaging](https://developers.openai.com/plugins/build/plugins) and [hook setup](https://learn.chatgpt.com/docs/hooks).
 
 ## How it works
 
 ### Paths
 
-Every request is classified onto a path before work starts. The agent picks the smallest path the facts allow and says which in one line. The user can name a path in the request, or ask for a smaller one at any time.
+The agent puts every request on a path before it starts work. It picks the smallest path that fits the request and names that path in one line. You can name a path in your request. You can also ask for a smaller path at any time.
 
 | Path | When | Process |
 | --- | --- | --- |
-| Small | The change stays inside one module and fits in one commit | Test first, then commit |
-| Medium | An interface, a second module, or a persisted shape changes in a flow that already exists | A design in one chat message, test-first commits, then a review |
-| Full | A new flow or subsystem, or a decision that is expensive to reverse | Requirements, a spec with an ordered task list, one commit per task, then a review |
-| Spike | The request is a question | Throwaway code on a branch, a one-paragraph answer, and the branch deleted |
-| Brainstorm | The user asks to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn, with no files written until the user ends it |
+| Small | The change stays inside one module and fits in one commit | A test first, then one commit |
+| Medium | The change is to an interface, a second module, or a persisted shape, in a flow that already exists | A design in one chat message, test-first commits, then a review |
+| Full | The work is a new flow or subsystem, or includes a decision that is expensive to reverse | Requirements, a spec with an ordered task list, one commit per task, then a review |
+| Spike | The request is a question | Throwaway code on a branch, then a one-paragraph answer. The agent deletes the branch |
+| Brainstorm | You ask to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn. The agent writes no files until you end the brainstorm |
 
-Moving to a larger path needs one of three triggers and the user's confirmation: the change reaches a second module's interface, a persisted data shape changes, or a decision that is expensive to reverse appears.
+The agent moves to a larger path only after you confirm, and only for one of three reasons:
+
+- The change includes a second module's interface.
+- The change includes a persisted data shape.
+- The work includes a decision that is expensive to reverse.
 
 ### Specs and progress
 
-On the full path, the spec at `docs/specs/YYYY-MM-DD-<topic>.md` holds the design and a numbered task list. Each task is one commit whose message ends with two trailers:
+On the full path, the agent writes a spec to `docs/specs/YYYY-MM-DD-<topic>.md`. The spec contains the design and a numbered task list. The agent makes one commit per task, and ends each commit message with two trailers:
 
     Spec: docs/specs/2026-09-02-foo.md
     Task: 3
 
-Git is the progress record, and the spec is never edited to track it. At the start of every session, the plugin reports each spec with unfinished tasks, its next task, and any uncommitted changes.
+The commits are the progress record, so the spec is never edited to track progress. At the start of every session, the SessionStart hook lists each spec that has unfinished tasks, the next task in each, and any uncommitted changes.
 
 ### Skills
 
-| Skill | When the agent uses it |
+| Skill | When the agent uses it, and what it covers |
 | --- | --- |
-| routing | Every session, injected at start. Holds the paths and the definition of done |
-| requirements | Before designing medium or full work. Writes the purpose back for the user to correct, then asks rounds of numbered questions, each with a recommended answer |
-| spec | Full work. Designs the approach twice, writes the spec, runs a pushback pass over it, then notifies the user and stops for their review |
-| tdd | Every code change. The Canon TDD loop, and the deletion test every test must pass |
-| implementing | Working a task list. One commit per task, resuming across sessions, amending a spec that turns out wrong |
-| debugging | Any bug or failing test. The cause before the fix |
-| reviewing-own-work | After the last commit of medium or full work. Dispatches the reviewer agent, writes its findings to a file for crit, notifies the user, and stops for their comments |
-| design-rules | Shaping an interface or judging a diff for complexity |
-| domain-language | Keeping the project's glossary in `CONTEXT.md` |
-| spike | Answering a feasibility question with throwaway code |
-| brainstorming | Exploring and testing ideas before any design. One topic per turn, differing ideas, one open question, and the user decides when it ends |
-| issues | Filing and reading GitHub issues |
-| pull-requests | Writing a pull request |
-| reviewing-prs | Reviewing other people's pull requests |
-| dependencies | Adding or updating a dependency, or editing CI |
-| review-architecture | On request. A deep design review in the style of A Philosophy of Software Design |
-| review-security | On request. A deep security review in the style of Designing Secure Software |
-| install-pre-commit | On request. Installs the commit check as the repository's git pre-commit hook |
+| routing | In every session. The SessionStart hook loads it. It contains the paths and the definition of done |
+| requirements | Before it designs medium or full work. The agent states the purpose for you to correct. It then asks numbered questions in rounds, each with a recommended answer |
+| spec | For full work. The agent sketches two approaches, writes the spec, and lists challenges to its own draft. It then notifies you and stops for your review |
+| tdd | For every code change. It contains the Canon TDD loop and the deletion test that every test must pass |
+| implementing | While it works through a task list. It covers one commit per task, resuming in a later session, and amending a spec that proves wrong |
+| debugging | For any bug or failing test. The agent finds the cause before it writes a fix |
+| reviewing-own-work | After the last commit of medium or full work. The agent starts the reviewer agent and writes the reviewer's findings to a file for crit. It then notifies you and stops for your comments |
+| design-rules | When it designs an interface, or judges how complex a diff is |
+| domain-language | When it reads or edits the project's glossary in `CONTEXT.md` |
+| spike | To answer a feasibility question with throwaway code |
+| brainstorming | To explore and test ideas before any design exists. Each turn covers one topic, offers two or three different ideas, and ends with one open question. You decide when the brainstorm ends |
+| issues | To file and read GitHub issues |
+| pull-requests | To write a pull request |
+| reviewing-prs | To review other people's pull requests |
+| dependencies | To add or update a dependency, or to edit CI |
+| review-architecture | Only when you ask. A deep design review in the style of A Philosophy of Software Design |
+| review-security | Only when you ask. A deep security review in the style of Designing Secure Software |
+| install-pre-commit | Only when you ask. The agent installs the commit check as the repository's git pre-commit hook |
 
 ### Hooks
 
 | Hook | Event | What it does |
 | --- | --- | --- |
-| session-start | SessionStart | Injects the routing skill, reports unfinished specs and uncommitted changes, records the start time |
-| commit-check | PreToolUse on Bash | Before `git commit`: the dependency cooldown, then the project's check target. Blocks `--no-verify`, and a message with a sentence over 25 words or a semicolon |
-| check-in | PostToolUse | Once per session, after the minutes in `JOHNS_WAY_CHECKIN_MINUTES`, 60 by default, asks whether medium work should upgrade |
-| enforce-uv | PreToolUse on Bash | Blocks direct python and pip in favour of uv |
-| ask-dont-announce | Stop | Blocks a turn that announces a decision and invites an objection, and sends Claude back to ask |
-| plain-reply | Stop | Blocks a turn whose last message has a sentence over 25 words or a semicolon, or has over 250 words and a first heading other than Summary. Sends Claude back to rewrite it |
-| gate | Stop, PreToolUse, PostToolUse, UserPromptSubmit | Holds the session at a crit gate: blocks tool calls until the user's next message, and holds when a background task finishes meanwhile |
+| session-start | SessionStart | Loads the routing skill. Reports unfinished specs and uncommitted changes. Records the session's start time |
+| commit-check | PreToolUse on Bash | Before each `git commit`, runs the dependency cooldown, then the project's check target. Blocks a commit that uses `--no-verify`. Blocks a commit message that has a semicolon or a sentence of more than 25 words |
+| check-in | PostToolUse | Once per session, after 60 minutes, tells the agent to ask you whether medium work should upgrade to full. Set `JOHNS_WAY_CHECKIN_MINUTES` to change the limit |
+| enforce-uv | PreToolUse on Bash | Blocks a command that calls python or pip directly, and tells the agent to use uv |
+| ask-dont-announce | Stop | Blocks a reply in which the agent announces its own decision and invites you to object. Tells the agent to ask you instead |
+| plain-reply | Stop | Blocks a reply that has a semicolon or a sentence of more than 25 words. Also blocks a reply of more than 250 words, unless its first heading is Summary. Tells the agent to rewrite the reply |
+| gate | Stop, PreToolUse, PostToolUse, UserPromptSubmit | Holds the session while a crit gate is open. Blocks tool calls until your next message, including when a background task finishes in the meantime |
 
-The check target is `just check` where the justfile has a check recipe, otherwise pytest and ruff through uv where there is a pyproject.toml. The cooldown reads the staged `uv.lock` and any `uses:` lines added to workflow files, and blocks a version released under 14 days ago.
+The check target is `just check` when the justfile has a check recipe. Otherwise, in a project with a pyproject.toml, the check target is pytest and ruff, run through uv. The cooldown check reads the staged `uv.lock` and any `uses:` lines added to workflow files. It blocks a version that was released less than 14 days ago.
 
-Two commands are on the Bash PATH while the plugin is enabled. `johns-way-install-pre-commit` installs the commit check as the current repository's git pre-commit hook, so commits made outside Claude Code get the same check. `johns-way-release-date` prints when a package version or Action ref was released.
+While the plugin is enabled, two commands are on the Bash PATH. `johns-way-install-pre-commit` installs the commit check as the current repository's git pre-commit hook, so that commits made outside the agent pass the same check. `johns-way-release-date` prints the release date of a package version or an Action ref.
 
 ## Developing
 
-Clone the repository and install the checkout for both Claude Code and Codex:
+Clone the repository, then install the checkout for Claude Code and Codex:
 
     just install
 
-For Claude Code, it then loads as `johns-way@skills-dir` with no install step. A machine that also has the marketplace copy installed keeps only one of the two enabled, or every hook fires twice. `claude plugin disable johns-way@johns-way` turns the marketplace copy off. Edits to a skill apply at once. Edits to hooks need `/reload-plugins` or a new session. `claude --plugin-dir .` loads the checkout for one session without linking.
+To install for one host only, run `just install-claude` or `just install-codex`.
 
-For Codex, `just install` copies the checkout into the ignored `.local/codex/plugins/johns-way/`, registers the generated local marketplace, and installs `johns-way@johns-way-local`. It requires `codex`, `jq`, and `rsync`. Rerun after edits, including deleted skills: each run replaces the generated copy and refreshes the cache version without modifying the tracked release version. Start a new thread after each install and review changed hooks in `/hooks`.
+### Claude Code
 
-Use `just install-claude` or `just install-codex` to install only one host. If the public Codex copy is also installed, remove it with `codex plugin remove johns-way@johns-way` before using the local copy, to avoid duplicate skills and hooks. To switch back, remove `johns-way@johns-way-local`, remove the `johns-way-local` marketplace, and follow the public instructions above. Keep the checkout in place while using its local marketplace; rerun installation if you move it.
+`just install` links the checkout into `~/.claude/skills/`, and Claude Code loads it as `johns-way@skills-dir`. If the marketplace copy is also installed, enable only one of the two. With both enabled, every hook runs twice. To turn the marketplace copy off, run `claude plugin disable johns-way@johns-way`.
+
+An edit to a skill takes effect at once. After an edit to a hook, run `/reload-plugins` or start a new session. To load the checkout for one session without the link, run `claude --plugin-dir .`.
+
+### Codex
+
+`just install` copies the checkout into `.local/codex/plugins/johns-way/`, which git ignores. It registers that copy as a local marketplace and installs `johns-way@johns-way-local`. It requires `codex`, `jq`, and `rsync`.
+
+Run `just install` again after every edit, including after you delete a skill. Each run replaces the copy and gives it a new version suffix, so that Codex loads the new copy. The version in the tracked manifest stays the same. After each install, start a new thread and review any changed hooks in `/hooks`.
+
+If the public Codex copy is installed, remove it first with `codex plugin remove johns-way@johns-way`. With both copies installed, Codex loads every skill and hook twice. To switch back to the public copy, remove `johns-way@johns-way-local` and the `johns-way-local` marketplace, then follow the Codex install steps above.
+
+The local marketplace points at the checkout. If you move the checkout, run `just install` again.
+
+### Checks
 
     just check
 
-Runs shellcheck over the scripts, the plugin validator, and the tests. The tests are plain bash: every function named `test_*` in `tests/*_test.sh` runs in its own temporary directory. The same check runs in GitHub Actions on every push.
+`just check` runs shellcheck on the scripts, then the plugin validator, then the tests. The tests are plain bash. The test runner runs every function named `test_*` in `tests/*_test.sh` in its own temporary directory. GitHub Actions runs the same check on every push.
 
-For releases, bump `version` in both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Installed copies use the version to identify updates; the local Codex install supplies its own cache suffix.
+### Releases
+
+To release, raise `version` in both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Claude Code updates an installed copy only when the version changes.
 
 ## Layout
 
@@ -139,8 +192,8 @@ agents/reviewer.md                the review subagent
 bin/                              executables on the Bash PATH while the plugin is enabled
 tests/                            test runner, helpers, and tests
 docs/design.md                    the design
-docs/2026-09-07-ousterhout-review.md  where the plugin holds three ideas from A Philosophy of Software Design
+docs/2026-09-07-ousterhout-review.md  how the plugin applies three ideas from A Philosophy of Software Design
 CONTEXT.md                        the glossary
 ```
 
-`claude_desktop_suggested_skills/` holds earlier drafts kept for reference only.
+`claude_desktop_suggested_skills/` contains earlier drafts, kept for reference.

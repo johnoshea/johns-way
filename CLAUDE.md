@@ -26,10 +26,10 @@ Hooks contain mechanical rules. Skills contain procedures. Put a rule in the fir
 
 ## Releasing
 
-Installed copies are updated only when `version` in `.claude-plugin/plugin.json` changes. Bump it in the commit that finishes a change worth shipping, then tag the release with `claude plugin tag --push`.
+Claude Code updates an installed copy only when `version` in `.claude-plugin/plugin.json` changes. Raise `version` in both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` in the commit that finishes a change worth shipping. Then tag the release with `claude plugin tag --push`.
 
 ## Development install
 
-`just install` links this checkout into `~/.claude/skills/`, where Claude Code loads it as `johns-way@skills-dir`. On a machine with the marketplace copy installed, enable only one of the two. Edits to a skill are live at once. After edits to hooks, run `/reload-plugins`.
+`just install` links this checkout into `~/.claude/skills/`, where Claude Code loads it as `johns-way@skills-dir`. On a machine with the marketplace copy installed, enable only one of the two. An edit to a skill takes effect at once. After edits to hooks, run `/reload-plugins`.
 
-Codex uses `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`. `just install` also runs `just install-codex`, which refreshes a generated copy under `.local/codex/` and reinstalls it with a cache suffix. `just install-claude` installs only Claude Code. After a reinstall, start a new Codex thread and trust the hooks explicitly through `/hooks`. Release versions are maintained in both manifests.
+Codex uses `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`. `just install` also runs `just install-codex`, which refreshes a generated copy under `.local/codex/` and reinstalls it with a cache suffix. `just install-claude` installs only Claude Code. After a reinstall, start a new Codex thread and trust the hooks through `/hooks`.

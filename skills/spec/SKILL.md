@@ -12,12 +12,12 @@ One file at `docs/specs/YYYY-MM-DD-<topic>.md`, one page unless the approach nee
 1. **Problem.** One paragraph: who hits it, what triggers it, what they do today, and how they will tell it is fixed. It contains the purpose agreed in requirements.
 2. **Non-goals.** What is out of scope for this change.
 3. **Approach.** Components and data. Which parts are core, taking data and returning data, and which are shell, performing effects. For each component, one line with what a caller gives it and gets back. That is its interface, judged for depth here, before any code exists. Apply the design-rules skill.
-4. **Alternatives considered.** Rejected options and why. This is the decision record; there are no ADRs.
+4. **Alternatives considered.** Rejected options and why. This is the decision record. There are no ADRs.
 5. **Open questions.** Carried from requirements. An open question stays open until the user closes it.
-6. **Tasks.** A numbered list in build order. Each task is one commit, with a one-line title and the tests added in that commit. A task line starts with its number and a period; the SessionStart hook counts those lines to report progress.
+6. **Tasks.** A numbered list in build order. Each task is one commit, with a one-line title and the tests added in that commit. A task line starts with its number and a period. The SessionStart hook counts those lines to report progress.
 7. **Amendments.** Empty at first. Dated entries added during implementation, each with what changed and why.
 
-Use the terms in CONTEXT.md. Add any new term used in the spec to CONTEXT.md in the same commit; see the domain-language skill.
+Use the terms in CONTEXT.md. Add any new term used in the spec to CONTEXT.md in the same commit. See the domain-language skill.
 
 ## Two designs
 

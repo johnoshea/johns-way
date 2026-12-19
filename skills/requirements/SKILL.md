@@ -11,7 +11,7 @@ The goal is a shared understanding sharp enough to design from, reached in as fe
 
 Read first. Facts are the model's job: the code, the tests, the docs, recent commits, the issue if there is one. Anything answerable by looking is never a question. If a question must wait for a lookup, run the lookup as a background subagent and ask the rest of the round.
 
-Check the request's terms against CONTEXT.md and raise conflicts at once; see the domain-language skill.
+Check the request's terms against CONTEXT.md and raise conflicts at once. See the domain-language skill.
 
 ## Purpose
 

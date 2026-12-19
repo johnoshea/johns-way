@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the johns-way check as the git pre-commit hook of the current
-# repository, so commits made outside Claude Code pass the same check.
+# repository, so commits made outside the agent pass the same check.
 # Refuses to overwrite a pre-commit hook that is not ours.
 #
 # The installed hook finds the current copy of the plugin at commit time:
@@ -20,7 +20,7 @@ fi
 mkdir -p "$(dirname "$hook")"
 cat > "$hook" <<EOF
 #!/usr/bin/env bash
-# Installed by johns-way. Runs the same check as the Claude Code commit hook,
+# Installed by johns-way. Runs the same check as the plugin's commit hook,
 # from the current copy of the plugin: the development link, else the newest
 # installed version, else the copy this hook was installed from.
 newest=\$(ls -d "\$HOME"/.claude/plugins/cache/*/johns-way/*/ 2>/dev/null | sort -V | tail -n 1)

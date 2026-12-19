@@ -18,7 +18,7 @@ Rules:
 
 - One failing test at a time.
 - Start a bug fix with the failing test that reproduces the bug. Write the fix second.
-- Scale the loop to the change. For a feature, work through a list. For a one-line fix, write one test. For a change with no new behaviour, such as a rename, write no new test; the existing tests are the check.
+- Scale the loop to the change. For a feature, work through a list. For a one-line fix, write one test. For a change with no new behaviour, such as a rename, write no new test. The existing tests are the check.
 - When a test is hard to write, the interface is wrong. Change the interface before writing a contorted test.
 - Test through the module's interface. A test that reaches past it into internals is testing the wrong shape.
 - Never mock what you own. Fake the boundaries you do not own: the network, the clock, the filesystem, another process.

@@ -1,11 +1,11 @@
 ---
 name: routing
-description: How every request is sized and which path it is put on. Injected into every session by the johns-way SessionStart hook. Consult when unsure which path a request is on, or when work changes size mid-task.
+description: How every request is classified and which path it is put on. Injected into every session by the johns-way SessionStart hook. Consult when unsure which path a request is on, or when work changes size mid-task.
 ---
 
 # Routing
 
-In Codex, interpret AskUserQuestion as the available question tool, or a direct question followed by waiting when no tool is available. Resolve plugin skills by name from the installed skills list. Resolve `bin/` commands and `agents/reviewer.md` relative to this skill's plugin root (`../..`); Codex need not add `bin/` to PATH. Project judgment rules are in AGENTS.md in Codex and CLAUDE.md in Claude Code.
+In Codex, where a skill names AskUserQuestion, use Codex's question tool. If there is none, ask in chat and wait. Find plugin skills by name in the installed skills list. Find `bin/` commands and `agents/reviewer.md` under the plugin root, which is `../..` from this skill, because `bin/` may be off the PATH. The project's judgment rules are in AGENTS.md for Codex and in CLAUDE.md for Claude Code.
 
 Classify every request before starting work. If the user names a path, use it as stated. Otherwise pick the smallest path that fits the facts below, announce it in one line, and proceed. The classification has no approval gate. If the session status below includes an unfinished spec or uncommitted changes, mention that in one line before starting.
 

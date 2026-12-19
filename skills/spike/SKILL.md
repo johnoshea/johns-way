@@ -13,7 +13,7 @@ State in chat, in three lines: the question, the turn budget, and what evidence 
 
 ## During
 
-Work on a throwaway branch, `git switch -c spike/<topic>`, or a worktree. No tests, no review, no design rules. Find out as cheaply as correctness allows. Commit on the branch as often as useful; all of it is deleted at the end.
+Work on a throwaway branch, `git switch -c spike/<topic>`, or a worktree. No tests, no review, no design rules. Find out as cheaply as correctness allows. Commit on the branch as often as is useful. You delete the whole branch at the end.
 
 ## Ending
 

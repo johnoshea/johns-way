@@ -2,22 +2,22 @@
 
 ## Purpose
 
-This plugin replaces Superpowers for one person working alone and committing straight to main.
+This plugin replaces Superpowers for one person who works alone and commits straight to main.
 
-It keeps the parts of Superpowers that earn their time: Canon TDD, systematic debugging, a spec before large work, and a review with fresh eyes. It removes the parts that cost wall-clock time and add ceremony: a fresh subagent per task, a plan document separate from the spec, an approval gate on every path, and a default that escalates when in doubt.
+It keeps four parts of Superpowers: Canon TDD, systematic debugging, a spec before large work, and a review by an agent with fresh context. It drops four parts that slow the work down: a fresh subagent for each task, a plan document separate from the spec, an approval gate on every path, and the rule to take the larger process when in doubt.
 
 ## Principles
 
-- **The lightest path the evidence allows.** Classification uses countable facts. The default is the smaller class. The user can name the path up front or request a downgrade at any time, and neither waits for anything. Upgrading needs one of three named triggers and the user's confirmation.
+- **Use the smallest path that fits the facts.** The model classifies a request on facts it can count. When two paths fit, it takes the smaller. The user can name the path in the request, or ask for a downgrade at any time, and the model follows at once. An upgrade requires one of three named triggers and the user's confirmation.
 - **Implementation runs in the main context.** Subagents do two jobs: fact-finding during requirements and one review per feature.
-- **One document per feature.** The spec holds the design and the ordered task list. There is no separate plan.
-- **Git is the progress record.** Each task is one commit carrying a trailer that names the spec and the task number. The spec is never edited to track progress.
-- **Hooks hold mechanical rules. Skills hold procedures. CLAUDE.md holds judgment rules that apply every turn.** A rule goes in the first of those three that can hold it.
-- **Every skill fits in one read.** Each SKILL.md is under 60 lines, and all of them together under 800. A skill that runs a periodic audit may carry reference files under `references/`, loaded on demand and outside the budget.
+- **One document per feature.** The spec contains the design and the ordered task list. There is no separate plan.
+- **Git is the progress record.** Each task is one commit. The commit message ends with trailers for the spec and the task number. The spec is never edited to track progress.
+- **Hooks contain mechanical rules. Skills contain procedures. CLAUDE.md contains the judgment rules that apply every turn.** Put a rule in the first of those three that can contain it.
+- **Every skill is short enough to read in one go.** Each SKILL.md is under 60 lines, and all of them together are under 800. A skill for a periodic audit may have reference files under `references/`. The model loads those on demand, and they are outside the line budget.
 
 ## Paths
 
-Every request is classified before work starts. If the user names a path in the request, that path is used as stated. Otherwise the model classifies, announces the path in one line, and proceeds. The classification itself has no approval gate. Each path carries its own gate at the point where a real choice exists.
+The model classifies every request before it starts work. If the user names a path in the request, the model uses that path. Otherwise the model picks a path, names it in one line, and proceeds. The classification has no approval gate. Each path has its own gate at the point where the user has a real choice to make.
 
 ### Small
 
@@ -29,17 +29,17 @@ Documents: none. Review subagent: none.
 
 ### Medium
 
-Criteria: the change touches an interface, a second module, or a persisted shape, and the flow being changed already exists in the repo.
+Criteria: the change is to an interface, a second module, or a persisted shape, and the flow being changed already exists in the repo.
 
-Process: one round of questions, usually. The design is one chat message: purpose, approach, any new interface in one line, files touched, tests. If the design involves a choice, ask it with AskUserQuestion and wait. With one obvious approach, implementation starts. TDD. Review. Definition of done.
+Process: one round of questions, usually. The design is one chat message: purpose, approach, any new interface in one line, files touched, tests. If the design includes a choice, ask it with AskUserQuestion and wait. When there is one obvious approach, start implementation. TDD. Review. Definition of done.
 
-Documents: none. There is no limit on commits. After a configurable time on the session, the session check-in hook has the model ask whether to continue as medium or upgrade to full; see [Hooks](#hooks). If a medium task is interrupted before its last commit, the next session starts by writing the chat design into a spec file and continues on the full path. The SessionStart hook reports uncommitted changes, so an interrupted task is visible.
+Documents: none. There is no limit on commits. After a set time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues on the full path. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
 
 ### Full
 
 Criteria: a new flow, subsystem, or project. Or any decision that is expensive to reverse: persistence, concurrency, an external system, authentication, deployment target.
 
-Process: requirements rounds. Two approaches compared on the design rules, the loser recorded under Alternatives considered. A spec file with an ordered task list. A pushback pass. The `crit` gate on the spec. Implementation task by task, one commit each. Review. Definition of done.
+Process: requirements rounds. Two approaches compared on the design rules, with the loser recorded under Alternatives considered. A spec file with an ordered task list. A pushback pass. The `crit` gate on the spec. Implementation task by task, one commit each. Review. Definition of done.
 
 Documents: one spec file.
 
@@ -55,85 +55,132 @@ Criteria: the user asks to brainstorm, explore, or validate ideas, and the outpu
 
 Process: the brainstorming skill. Many turns in plain chat, one topic per turn. The user ends it.
 
-Documents: none. No file is written until the user ends the brainstorm.
+Documents: none. The model writes no file until the user ends the brainstorm.
 
 ### Downgrade and upgrade
 
-Downgrade: at any point, if the remaining work fits a smaller class, say so in one line and continue on the smaller path. The user can request a downgrade at any time by naming the smaller path. The model drops to it at once, without asking.
+Downgrade: at any point, if the remaining work fits a smaller path, say so in one line and continue on the smaller path. The user can ask for a downgrade at any time by naming the smaller path. The model drops to that path at once, without asking.
 
 Upgrade triggers, and only these:
 
-1. The change reaches a second module's interface.
-2. A persisted data shape changes.
-3. A decision that is expensive to reverse appears.
+1. The change includes a second module's interface.
+2. The change includes a persisted data shape.
+3. The work includes a decision that is expensive to reverse.
 
-When a trigger appears, state it and ask with AskUserQuestion whether to step up. The work stays on the current path until the user confirms. A feeling that the work is getting complex is never a trigger.
+When a trigger applies, state it and ask with AskUserQuestion whether to upgrade. Stay on the current path until the user confirms. A feeling that the work is getting complex is never a trigger.
 
 ## Skills
 
-Each entry gives the trigger, what the skill does, and what it produces.
+Each entry gives when the model uses the skill, what the model does under it, and what the result is.
 
-**routing.** Always loaded, injected by the SessionStart hook. Holds the path criteria, the downgrade and upgrade rules, the response to the session check-in, the subagent policy, and the definition of done. Definition of done: run the project's check target, paste the real output, treat "should work" as unfinished, and write every commit message to one rule: an imperative subject saying what the change does to the files, and a body giving the why when the diff does not. Before the commit, the plainly skill rewrites the message in plain language. The plainly skill can also send each commit message and explanation to a cold reader. That step is off, so the user sees commit messages and replies in the model's own wording. The rule sits here so that it reaches every path, including small work that loads no other skill. Under 40 lines.
+**routing.** The SessionStart hook loads this skill into every session. It contains the path criteria, the downgrade and upgrade rules, the response to the session check-in, the subagent policy, and the definition of done.
 
-**requirements.** Medium and full paths. Starts with the purpose: the outcome the user is after, who it is for, and how the user will tell it worked. A request that names a feature leaves the purpose open. A design built on a guessed purpose is the most expensive mistake to reverse. The purpose is written back in two or three lines at the head of the first round. Each line is marked as said or assumed. An assumed line that would change the design becomes a question in that round. The user corrects the purpose while answering. It gets no stop of its own, because a stop on every task is the ceremony this plugin removes. A missing part is the one case that costs a round. The purpose question is asked alone, because every other question depends on its answer. The purpose then heads the medium design message and sits in the spec's Problem paragraph. An answer settles the questions in its round and nothing later. The design message, the spec, and the crit gate still follow, unless the user names a smaller path. This rule lives in the skill because a hook has no record of the path. Asks rounds of numbered questions, each with a recommended answer as a starting point. The user answers in whatever depth the decision needs. Asks everything askable now in one round. After the purpose, asks only about decisions that are expensive to reverse. Everything else gets a stated default. Facts are looked up, never asked, and lookups run as background subagents so no question waits on one. Opens with countable questions: kinds of user, external systems, things that persist, things that happen without a user asking. A round that settles nothing gets two drafts for the user to compare instead. Stops when answers stop changing the design. After three rounds, lists the questions still open and waits. The user answers them, or says to draft with them left open.
+The definition of done: run the project's check target, paste the real output, and treat "should work" as unfinished. Write every commit message to one rule. The subject is an imperative statement of the change to the files. The body gives the reason when the reason is not visible in the diff. Before the commit, the model runs the plainly skill to rewrite the message in plain language. The plainly skill can also send each commit message and explanation to a cold reader. That step is off, so the user sees commit messages and replies in the model's own wording.
 
-**spec.** Full path. Sketches two approaches that differ in where the interfaces fall, compares them on the design rules, and writes the loser into Alternatives considered. Writes the spec in the format under [Spec format](#spec-format). Runs the pushback pass before presenting: contradictions between sections, ambiguity an implementer would have to guess at, scope that belongs in a separate change or that the Problem paragraph has no use for, feasibility against the actual code. Ends by sending a push notification, printing `crit docs/specs/<file>.md`, and stopping.
+The definition of done is in routing so that it applies on every path, including small work, where the model loads no other skill. Routing is under 40 lines.
 
-**tdd.** Every code change. The Canon TDD loop: write the test list, pick one test, watch it fail, write the minimum code, refactor as a separate step, repeat. A test that expects an error prompts the question whether the contract could make that case normal. Scaled to the change: a tiny fix gets one test. A bug fix starts with the failing test that reproduces it. Every test passes the deletion test: delete it, and a named defect in the code under test goes uncaught. The skill lists the shapes that cannot fail and the shapes that repeat another test. In review, a test that cannot fail blocks and a repeat is a note asking for deletion.
+**requirements.** Medium and full paths. The model starts with the purpose: the outcome the user is after, who it is for, and how the user will tell it worked. A request that names a feature leaves the purpose open. A design built on a guessed purpose is the most expensive mistake to reverse.
 
-**implementing.** Medium and full paths. Works the task list in order. One task is one commit, with the trailers under [Progress tracking](#progress-tracking). The refactor step asks the questions under [Design rules](#design-rules). Updates CONTEXT.md, README.md, and CLAUDE.md in the same commit as the code that changes them. On resume: read the status the SessionStart hook printed, confirm the next task in one line, continue. When implementation shows the spec is wrong: stop, state what is wrong and the proposed amendment, and ask with AskUserQuestion. On approval, add the entry to the spec's Amendments section, commit that change, and continue.
+The model writes the purpose back in two or three lines at the head of the first round, and marks each line as said or assumed. When an assumed line would change the design, the model asks about it in that round. The user corrects the purpose while answering. The purpose has no stop of its own, because a stop on every task is the ceremony this plugin removes. The one exception is a purpose with a part missing. The model then asks the purpose question alone in the first round, because every other question depends on its answer. The purpose is then the first lines of the medium design message, and part of the spec's Problem paragraph.
 
-**debugging.** Any bug, failing test, error, or unexpected behaviour. Read the whole error. Reproduce it. Check what changed. Find the cheapest test that settles the question before adding instrumentation. One hypothesis at a time, stated before touching code. Failing test, then the fix. Three failed fixes means a design problem: stop and discuss. Done only when the cause can be stated in a sentence.
+When the user answers a round, only that round's questions are settled. The design message, the spec, and the crit gate still follow, unless the user names a smaller path. This rule is in the skill because no hook has a record of the path.
 
-**reviewing-own-work.** End of every medium and full task, before the done claim. Dispatches the plugin's reviewer agent, defined under `agents/`, once with fresh context. Inputs: the spec, or the chat design pasted in, and the diff since the first task commit. Two lenses: the code matches the spec, with each new test passing the tdd skill's deletion test, and the code passes the [Design rules](#design-rules). Writes the findings to a file outside the repository, sends a push notification, prints `crit <file>`, and stops.
+The model asks numbered questions in rounds, and gives each a recommended answer as a starting point. The user answers in as much detail as the decision needs. Each round contains every question whose prerequisites are settled. After the purpose, the model asks only about decisions that are expensive to reverse, and states a default for everything else. The model looks facts up and never asks the user for one. Lookups run as background subagents, so the round goes ahead without them.
 
-**reviewing-prs.** Other people's pull requests. Reads the linked issue and the description for intent. Reviews the diff for correctness first, then the tests against the tdd skill's deletion test, then design. Posts comments with `gh`. Approves or requests changes only when asked to.
+When the shape of the work is unclear, the first questions are countable: kinds of user, external systems, things that persist, things that happen without a user asking. When a round settles nothing, the model writes two drafts for the user to compare. The model stops asking when a round of answers leaves the design unchanged. After three rounds, it lists the questions still open and waits. The user answers them, or tells the model to draft with them left open.
 
-**review-architecture.** User-invoked. A deep, periodic design review in the style of Ousterhout's A Philosophy of Software Design, judged by the complexity it adds. Maps the modules and their dependencies before judging anything, weighs deep versus shallow modules and information leakage above all, designs the top finding twice, and reports a verdict, the structural issues that matter, lesser findings, what is good, and one next step. Its detection catalogue and worked examples live under `references/`. Runs in the main context: a session opened for the review is already fresh.
+**spec.** Full path. The model sketches two approaches that differ in where the interfaces fall, and compares them on the design rules. It records the loser under Alternatives considered. It writes the spec in the format under [Spec format](#spec-format).
 
-**review-security.** User-invoked. A deep, periodic security review with fresh eyes, following Kohnfelder's Designing Secure Software and the Saltzer and Schroeder principles, with the CWE Top 25 and the OWASP Top 10 as its catalogue. Lists assets, attack surface, and trust boundaries before judging any line, works inward from the most exposed surface to the most valuable asset, and reports weaknesses marked Must, Ought, or Should, ranked by what an attacker gains and how reachable it is. Same layout and context as review-architecture.
+Before it presents the spec, the model runs the pushback pass. It looks for contradictions between sections, and for ambiguity that an implementer would have to guess at. It looks for scope that belongs in a separate change, or that the Problem paragraph does not need. It checks the approach against the actual code. The model ends by sending a push notification, printing `crit docs/specs/<file>.md`, and stopping.
 
-**pull-requests.** Creating pull requests. Description: what and why in a few sentences, alternatives rejected, how to verify. The plainly skill rewrites the description before `gh pr create`. Links the issue. Proposes a split above roughly 400 changed lines.
+**tdd.** Every code change. The Canon TDD loop: write the test list, pick one test, watch it fail, write the minimum code, refactor as a separate step, repeat. For a test that expects an error, the model asks whether a change to the contract could make that case normal. The model scales the loop to the change: a tiny fix has one test. A bug fix starts with the failing test that reproduces the bug.
 
-**issues.** Filing, reading, and updating GitHub issues. An issue is the input to requirements when one exists. Issues hold deferred work: found while working, out of scope, or blocked. The spec's task list holds work being done now. Work is in one place or the other, never both. Feature issues carry acceptance criteria written as a test list. The plainly skill rewrites each title, body, and comment before posting.
+Every test must pass the deletion test: with the test deleted, a defect that the model can name in the code under test is no longer caught. The skill lists the kinds of test that cannot fail and the kinds that repeat another test. In review, a test that cannot fail is a blocking finding. A test that repeats another gets a note that asks for its deletion.
+
+**implementing.** Medium and full paths. The model works through the task list in order. One task is one commit, with the trailers under [Progress tracking](#progress-tracking). In the refactor step, the model asks the questions under [Design rules](#design-rules). When a code change makes CONTEXT.md, README.md, or CLAUDE.md out of date, the model updates the file in the same commit.
+
+On resume, the model reads the status that the SessionStart hook printed, confirms the next task in one line, and continues. When implementation shows that the spec is wrong, the model stops and states what is wrong and the amendment it proposes. It asks with AskUserQuestion. On approval, it adds the entry to the spec's Amendments section, commits that change, and continues.
+
+**debugging.** Any bug, failing test, error, or unexpected behaviour. Read the whole error. Reproduce it. Check what changed. Find the cheapest test that settles the question before adding instrumentation. One hypothesis at a time, stated before touching code. Failing test, then the fix. Three failed fixes mean a design problem: stop and discuss it with the user. The work is done only when the model can state the cause in one sentence.
+
+**reviewing-own-work.** At the end of every medium and full task, before the model says the work is done. The model starts the plugin's reviewer agent, defined under `agents/`, once, with fresh context. It gives the reviewer the spec, or the chat design pasted in, and the diff since the first task commit.
+
+The reviewer reports under two lenses. First, the code matches the spec, and each new test passes the tdd skill's deletion test. Second, the code follows the [Design rules](#design-rules). The model writes the findings to a file outside the repository, sends a push notification, prints `crit <file>`, and stops.
+
+**reviewing-prs.** Other people's pull requests. The model reads the linked issue and the description to learn what the author intended. It reviews the diff for correctness first. It then checks the tests against the tdd skill's deletion test, and then reviews the design. It posts comments with `gh`. It approves or requests changes only when the user asks.
+
+**review-architecture.** Runs only when the user asks. A deep, periodic design review in the style of Ousterhout's A Philosophy of Software Design. The measure is complexity. The model maps the modules and their dependencies before it judges anything. It gives most weight to deep versus shallow modules and to information leakage. For the top finding, it sketches an alternative design and compares the two.
+
+The report has five parts: a verdict, the structural issues that matter, lesser findings, what is already good, and one next step. The detection catalogue and the worked examples are under `references/`. The review runs in the main context, because a session opened for the review already has fresh context.
+
+**review-security.** Runs only when the user asks. A deep, periodic security review that follows Kohnfelder's Designing Secure Software and the Saltzer and Schroeder principles. Its catalogue is the CWE Top 25 and the OWASP Top 10. The model lists the assets, the attack surface, and the trust boundaries before it judges any line. It works inward from the most exposed surface to the most valuable asset.
+
+The model marks each weakness Must, Ought, or Should. It ranks the weaknesses by what an attacker gains and how easily the attacker can reach it. The file layout and the context are the same as for review-architecture.
+
+**pull-requests.** Creating pull requests. The description gives what changed and why in a few sentences, the alternatives rejected, and how to verify the change. The model runs the plainly skill on the description before `gh pr create`, and links the issue. For a diff above roughly 400 changed lines, the model proposes a split.
+
+**issues.** Filing, reading, and updating GitHub issues. When an issue exists, it is the input to requirements. Issues contain deferred work: work found along the way, work out of scope, and blocked work. The spec's task list contains the work being done now. A piece of work is in one place or the other, never both. A feature issue has acceptance criteria written as a test list. The model runs the plainly skill on each title, body, and comment before posting it.
 
 **spike.** See [Spikes](#spikes).
 
-**brainstorming.** Brainstorm path. A brainstorm widens the set of ideas and tests them before anything is chosen. The requirements skill has the opposite goal: it reaches a design in as few rounds as possible, asks only about decisions that are expensive to reverse, and states a default for the rest. A request to explore that is put on requirements gets a complete design in the first message and questions about details. The model reads the repo and its documents first when they exist. The user's request names the topic, so the first turn starts on it and has the same shape as every other turn. It opens with the idea as understood and holds back any design. A clarifying question comes first only when the model cannot tell what the topic is. Each turn takes one topic: two or three ideas that differ in kind, each with its cost, and one open question without a recommended answer. The model challenges an assumption, in the request or in the user's last answer, only when it looks weak. A challenge required in every turn is made up to fill the slot. Every question is asked in plain chat, and AskUserQuestion is only for the confirmation at the end. A chooser turns an open question into a pick between the model's options. The model says which idea it favours only when asked, and disagrees with reasons at any time. No file is written during a brainstorm, memory notes included. Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model says so and lists the topics still untouched. At the end the model writes back what was settled, what was dropped, and what is still open, and asks with AskUserQuestion whether that account is correct. The next request is routed as a new request, with the settled ideas as the input to requirements. These rules live in a skill because a hook has no record of the path.
+**brainstorming.** Brainstorm path. In a brainstorm, the user and the model widen the set of ideas and test them before choosing anything. The requirements skill has the opposite goal: a design in as few rounds as possible. Under it, the model asks only about decisions that are expensive to reverse and states a default for the rest. If the model handles a request to explore with the requirements skill, the user gets a complete design in the first message and questions about details.
+
+When a repo and its documents exist, the model reads them first. The user's request names the topic, so the model starts on it in the first turn, which has the same form as every other turn. The model opens that turn with the idea as it understands it, and holds back any design. It asks a clarifying question first only when it cannot tell what the topic is.
+
+Each turn covers one topic. The model offers two or three ideas that differ in kind, each with its cost. It ends with one open question that has no recommended answer. The model challenges an assumption, in the request or in the user's last answer, only when the assumption looks weak. If every turn required a challenge, the model would invent one.
+
+The model asks every question in plain chat, and uses AskUserQuestion only for the confirmation at the end. With a chooser, an open question becomes a pick between the model's options. The model says which idea it favours only when the user asks. It may disagree, with reasons, at any time. The model writes no file during a brainstorm, and no memory note.
+
+Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model says so and lists the topics not yet discussed. At the end, the model writes back what was settled, what was dropped, and what is still open. It asks with AskUserQuestion whether that account is correct. The model routes the user's next request as a new request, and the settled ideas are the input to requirements. These rules are in a skill because no hook has a record of the path.
 
 **domain-language.** Whenever a term is discussed, a class or function with domain meaning is added, or CONTEXT.md is edited. Adapted from Matt Pocock's domain-modeling skill. See [Domain language](#domain-language).
 
-**design-rules.** Shaping an interface, adding an abstraction, parameter, or branch, or judging a diff for complexity. Holds the rules under [Design rules](#design-rules) in one place, applied by spec, implementing, and reviewing-own-work.
+**design-rules.** Designing an interface, deciding whether to add an abstraction, parameter, or branch, or judging how complex a diff is. The skill contains the rules under [Design rules](#design-rules) in one place. The spec, implementing, and reviewing-own-work skills apply them.
 
-**install-pre-commit.** User-invoked. Runs the installer in `bin/` that writes the repository pre-commit hook.
+**install-pre-commit.** Runs only when the user asks. The model runs the installer in `bin/`, which writes the repository's pre-commit hook.
 
-**dependencies.** Adding or updating a dependency, or editing CI. Takes the newest version that clears the 14-day cooldown, looking release dates up with `johns-way-release-date` from `bin/`. Uses the latest Python release that clears it. Updates every GitHub Action when touching CI, looking each version up. Keeps the CI Python version equal to the one in pyproject.toml in the same commit.
+**dependencies.** Adding or updating a dependency, or editing CI. The model takes the newest version that is past the 14-day cooldown, and looks each release date up with `johns-way-release-date` from `bin/`. It uses the latest Python release that is past the cooldown. When it edits a workflow, it updates every GitHub Action in that workflow, and looks each version up. It keeps the Python version in CI equal to the one in pyproject.toml, and changes both in the same commit.
 
 ## Hooks
 
-**SessionStart.** Matcher `startup|resume|clear|compact|fork`. Prints the routing skill in full. Then prints progress status: for each spec under `docs/specs/`, the task count and the completed count, and the next task for any unfinished spec. Then prints a one-line summary of uncommitted changes to tracked files, when there are any. Records the session's start time for the check-in hook.
+**SessionStart.** Matcher `startup|resume|clear|compact|fork`. The hook prints the routing skill in full. It then prints the progress status: for each spec under `docs/specs/`, the task count and the completed count, and the next task for any unfinished spec. It then prints a one-line summary of uncommitted changes to tracked files, when there are any. It records the session's start time for the check-in hook.
 
-**Session check-in.** A PostToolUse hook on every tool compares the time since the session started with a limit. The limit comes from the `JOHNS_WAY_CHECKIN_MINUTES` environment variable and is 60 by default. The first time the limit is passed, the hook delivers one message to the model: if a medium task is in progress, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. It fires once per session. Start times live under the plugin's data directory, keyed by session id. Compaction continues the same sitting and keeps the clock; startup, resume, clear, and fork restart it. Delivery uses the hook's `additionalContext` output, which PostToolUse supports.
+**Session check-in.** A PostToolUse hook on every tool compares the time since the session started with a limit. The limit is the value of the `JOHNS_WAY_CHECKIN_MINUTES` environment variable, or 60 by default. The first time the session passes the limit, the hook sends one message to the model: if a medium task is in progress, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. The hook sends the message once per session, as `additionalContext`, which PostToolUse supports.
 
-**Commit check.** PreToolUse on Bash when the command runs `git commit`. Runs the cooldown check, then `just check` when the justfile has a check recipe, otherwise pytest and ruff through uv when there is a pyproject.toml. Blocks the commit with exit code 2 on failure, printing the output. A commit with `--no-verify` is blocked outright. The message, read from `-m` arguments and heredocs, is blocked when a sentence is over 25 words or holds a semicolon, so that each sentence carries one idea for a reader who was not in the session. A message given through `-F` or an editor is not read. When the repository's own pre-commit hook is ours, git runs the same check, so this hook steps aside rather than run it twice.
+The start times are stored under the plugin's data directory, one file per session id. A compaction is part of the same sitting, so the start time is kept. Startup, resume, clear, and fork reset it.
 
-**Cooldown check.** Reads the staged `uv.lock`. Every registry package whose name and version pair is new is checked against the upload time uv records for its files, with no network. A package without one is looked up on PyPI. For each `uses:` line added under `.github/workflows/`, the date of the commit the ref points at is fetched through `gh api`. Blocks if any is under 14 days old. A version whose date cannot be found blocks too.
+**Commit check.** PreToolUse on Bash when the command runs `git commit`. The hook runs the cooldown check. It then runs `just check` when the justfile has a check recipe, or pytest and ruff through uv when there is a pyproject.toml. On a failure, it blocks the commit with exit code 2 and prints the output. It always blocks a commit with `--no-verify`.
 
-**Repo pre-commit hook.** `johns-way-install-pre-commit`, on the Bash PATH while the plugin is enabled, installs the same check script as the git pre-commit hook of the current repo, so manual commits get the same protection. Both hooks call one script. The installed hook finds the current copy of the plugin at commit time: the development link in the skills directory, else the newest version in the plugin cache, else the copy it was installed from. A cached version is removed some time after an update, so its path is never fixed into the hook. The install-pre-commit skill runs it.
+The hook reads the commit message from `-m` arguments and heredocs. It blocks a message that has a semicolon or a sentence of more than 25 words. The limit keeps each sentence to one idea, for a reader who was not in the session. The hook cannot read a message given through `-F` or an editor.
 
-**enforce-uv.** PreToolUse on Bash. Blocks direct python, python3, and pip invocations in favour of uv.
+When the repository's own pre-commit hook is the one this plugin installed, git runs the same check. This hook then skips the check, so that it runs once.
 
-**ask-dont-announce.** Stop. Blocks a turn whose last message announces a decision and invites an objection, and sends the model back to ask with AskUserQuestion.
+**Cooldown check.** Reads the staged `uv.lock`. For every registry package with a new name and version pair, the check uses the upload time that uv records for the package's files. That needs no network access. The check looks up a package without an upload time on PyPI. For each `uses:` line added under `.github/workflows/`, it fetches the date of the commit that the ref points at, through `gh api`. It blocks the commit when any version is under 14 days old, or when a version's date cannot be found.
 
-**plain-reply.** Stop. Blocks a turn whose last message has a sentence over 25 words or a semicolon, skipping code blocks, inline code, and table rows, and sends the model back to rewrite those sentences. The check lives in `long-sentences.sh`, and the commit check applies it to commit messages. Both Stop checks read the last message through `last-message.sh`. A written rule alone left replies and commit messages in packed sentences.
+**Repo pre-commit hook.** `johns-way-install-pre-commit` is on the Bash PATH while the plugin is enabled. It installs a git pre-commit hook in the current repository, so that commits made by hand pass the same check. Both hooks call one script. The install-pre-commit skill runs the installer.
 
-The same hook blocks a last message of over 250 words whose first heading is not Summary. Words in code blocks and table rows are not counted. A Summary heading below another heading does not pass, because a closing summary still leaves the reader to get through the detail first. When a message fails both checks, one block reports both, because the hook never blocks twice in a row. A written rule to report only what the reader can act on left long replies that opened with their evidence.
+At commit time, the installed hook looks for the current copy of the plugin in three places, in order: the development link in the skills directory, the newest version in the plugin cache, and the copy it was installed from. Claude Code removes a cached version some time after an update, so the hook never stores the path of a cached version.
 
-Both were hooks in settings.json before the plugin existed and moved into it, with their settings.json entries removed in the same change so that only one copy fires. The process-downshift hook that also lived there was removed; the routing rules make it unnecessary. The sidekick hooks are unrelated and stay in settings.json.
+**enforce-uv.** PreToolUse on Bash. Blocks a command that calls python, python3, or pip directly, and tells the model to use uv.
 
-**gate.** One script on Stop, PreToolUse, PostToolUse, and UserPromptSubmit, with one state file per session under the plugin's data directory. Stop opens the gate when the last message prints the crit command on a line of its own. PreToolUse blocks every tool call except AskUserQuestion while the gate is open, telling the model to reply in one line and print the command again. UserPromptSubmit closes the gate on the user's next prompt. A background task that finishes arrives as a prompt too, so a task notice keeps the gate and adds context telling the model to hold. PostToolUse on a background `crit` run records the run's task id; until that run's own notice arrives, only reads of that task's output file pass, and a printed crit command leaves the record alone. Startup, resume, clear, and fork remove the file; compaction keeps it. Codex supplies the same four events and the same `prompt` field. The model's own knowledge of the gate is not enough: a task notice reads as a prompt, and the model works on it.
+**ask-dont-announce.** Stop. Blocks a turn whose last message announces a decision and invites an objection, and tells the model to ask with AskUserQuestion.
 
-**No Stop hook for uncommitted changes.** A Stop hook could block the model from ending its turn while tracked files have uncommitted changes. That one is left out. The commit check already guarantees every commit passes tests, and the model stops legitimately in that state when it asks about a spec amendment or after a failed fix.
+**plain-reply.** Stop. Blocks a turn whose last message has a semicolon or a sentence of more than 25 words, and tells the model to rewrite those sentences. The check skips code blocks, inline code, and table rows. The check is in `long-sentences.sh`, and the commit check applies it to commit messages. Both Stop checks read the last message through `last-message.sh`. This check is a hook because, under a written rule alone, the model kept writing packed sentences in replies and commit messages.
+
+The same hook blocks a last message of more than 250 words whose first heading is not Summary. Words in code blocks and table rows are not counted. A message with a Summary heading below another heading is still blocked, because the reader of a closing summary has to get through the detail first. When a message fails both checks, the hook reports both in one block, because it never blocks twice in a row. This check is a hook because, under a written rule to report only what the reader can act on, the model still wrote long replies that opened with the evidence.
+
+enforce-uv and ask-dont-announce were hooks in the user's settings.json before the plugin existed. They are now only in the plugin, so that one copy of each runs. The process-downshift hook from settings.json was removed, because the routing rules replace it. The sidekick hooks are unrelated and stay in settings.json.
+
+**gate.** One script runs on Stop, PreToolUse, PostToolUse, and UserPromptSubmit. It keeps one state file per session under the plugin's data directory.
+
+- On Stop, the script opens the gate when the last message has the crit command on a line of its own.
+- On PreToolUse, while the gate is open, the script blocks every tool call except AskUserQuestion. It tells the model to reply in one line and print the command again.
+- On UserPromptSubmit, the script closes the gate at the user's next prompt. Claude Code also delivers the notice of a finished background task as a prompt. For such a notice, the script keeps the gate open and adds context that tells the model to wait.
+- On PostToolUse, for a `crit` command that runs in the background, the script records the run's task id. Until the notice for that task arrives, the script allows only reads of that task's output file. A printed crit command leaves the record unchanged.
+
+The SessionStart hook removes the state file on startup, resume, clear, and fork, and keeps it on compaction. Codex supplies the same four events and the same `prompt` field. The gate is a hook because a written rule was not enough: the model treats a task notice as a prompt and starts work on it.
+
+**No Stop hook for uncommitted changes.** A Stop hook could block the model from ending its turn while tracked files have uncommitted changes. The plugin has no such hook. The commit check already ensures that every commit passes the tests. The model also has good reasons to stop with uncommitted changes: when it asks about a spec amendment, and after a failed fix.
 
 ## Spec format
 
@@ -141,19 +188,19 @@ Location: `docs/specs/YYYY-MM-DD-<topic>.md`. Committed before the first task st
 
 Sections, in order:
 
-1. **Problem.** One paragraph, carrying the purpose agreed in requirements.
+1. **Problem.** One paragraph, which includes the purpose agreed in requirements.
 2. **Non-goals.**
 3. **Approach.** Components and data, and which parts are core and which are shell. Core takes data and returns data. Shell performs effects. Each component's interface in one line: what a caller gives it and gets back. No code.
 4. **Alternatives considered.** Rejected options and why, always including the losing approach. This is the decision record.
 5. **Open questions.**
-6. **Tasks.** A numbered list. Each task is one commit and gives a one-line title and the tests it adds. A task line starts with its number and a period. The SessionStart hook counts only such lines under this heading.
-7. **Amendments.** Empty at first. Dated entries, each giving what changed and why.
+6. **Tasks.** A numbered list. Each task is one commit, with a one-line title and the tests it adds. A task line starts with its number and a period. The SessionStart hook counts only such lines under this heading.
+7. **Amendments.** Empty at first. Dated entries, each with what changed and why.
 
 One page unless the approach needs more.
 
 ## Progress tracking
 
-Every commit that completes a task carries two trailers:
+The message of every commit that completes a task ends with two trailers:
 
 ```
 Spec: docs/specs/2026-09-02-foo.md
@@ -170,47 +217,47 @@ Rules:
 
 - The spec is edited only to add an amendment.
 - A spec is done when every task has a commit.
-- An abandoned spec is deleted in a commit whose message says why. Git history keeps it. The hook only reads files that exist.
+- Delete an abandoned spec in a commit, and give the reason in the message. The spec stays in the git history. The hook reads only files that exist.
 
 ## Spikes
 
-A spike answers a question. Rules:
+A spike is for answering a question. Rules:
 
 - Before starting, state the question, a turn budget, and what evidence would answer it.
 - Work on a throwaway branch or worktree. No TDD, no review.
 - End with a written answer of one paragraph, in chat, and in the spec's Alternatives or Open questions section if a spec exists.
-- Delete the branch. Real implementation starts from main, test-first. It may read the spike before deletion. It never merges it.
-- A spike with no answer at the end of its budget is reported as a failed spike.
+- Delete the branch. Start real implementation from main, test-first. Read the spike before you delete it if that helps. Never merge it.
+- When the budget is used up without an answer, report a failed spike.
 
 ## Domain language
 
 `CONTEXT.md` at the repo root is the glossary and only the glossary. It is created when the first term needs recording. Each term has a name, a one-sentence definition, and the words to avoid in its place. It is updated in the same commit as the code that introduces a concept.
 
-During requirements and spec writing, terms the user uses are checked against it, and conflicts are raised at once. Decisions are recorded in the spec's Alternatives section. There are no ADRs.
+During requirements and spec writing, the model checks the user's terms against the glossary and raises any conflict at once. Decisions are recorded in the spec's Alternatives section. There are no ADRs.
 
 ## Design rules
 
-These rules live in the design-rules skill. The spec's Approach section, the implementing skill's refactor step, and the review's second lens all apply them.
+These rules are in the design-rules skill. The model applies them in three places: the spec's Approach section, the refactor step of the implementing skill, and the second lens of the review.
 
-- Each module is deep: a caller must know much less than the module hides. A function shorter than the words needed to describe it is collapsed.
-- Complexity goes down, not out. A simpler interface beats a simpler implementation.
-- A reviewer can follow the diff without reading the rest of the module, or the diff carries a comment saying why.
-- Remove a parameter, option, or branch. If nobody would notice, it goes.
-- A patch around a design problem is replaced by fixing the interface, or by an issue when that is out of scope.
-- Before a try/except or null check, change the interface so the error cannot happen: make the case normal, return a total result, or handle it once low in the module. A real failure still surfaces.
+- Each module is deep: a caller must know much less than the module hides. Collapse a function that is shorter than the words needed to describe it into its caller.
+- Push complexity down, not out. A simpler interface beats a simpler implementation.
+- A reviewer can follow the diff without reading the rest of the module, or the diff has a comment with the reason.
+- Remove a parameter, option, or branch that nobody would miss.
+- Replace a patch around a design problem with a fix to the interface, or with an issue when the fix is out of scope.
+- Before a try/except or null check, change the interface so the error cannot happen: make the case normal, return a total result, or handle it once low in the module. Still surface a real failure.
 - One adapter is a hypothetical seam. Two adapters is a real one.
-- The deletion test: delete the module. If complexity vanishes, it was a pass-through.
-- Functional core, imperative shell: pure logic takes data and returns data. Effects live at the edges.
-- Strategic DDD only. The ubiquitous language lives in CONTEXT.md and contexts are module boundaries. Aggregates, repositories, and domain events are out unless a spec argues for them.
-- A fact that only a comment holds moves into the code: a name, a type, or a test.
-- Every class attribute carries a comment saying what it holds and what it is used for.
-- A value that takes one of a known set is a type, never a bare str or int, and its values go into CONTEXT.md.
-- An expression the reader must parse twice becomes a named function.
-- A choice a reader would question carries its reason.
+- The deletion test: imagine deleting the module. If no complexity is added elsewhere, it was a pass-through.
+- Functional core, imperative shell: pure logic takes data and returns data. Keep effects at the edges.
+- Strategic DDD only. The project's terms are in CONTEXT.md, and each context is a module boundary. Use aggregates, repositories, and domain events only when a spec contains a reason for them.
+- Put a fact that is only in a comment into the code: a name, a type, or a test.
+- Every class attribute has a comment with what its value is and what it is used for.
+- A value that is always one of a known set is a type, never a bare str or int, and its values are in CONTEXT.md.
+- Turn an expression the reader must parse twice into a named function.
+- Give the reason for any choice a reader would question.
 
 ## CLAUDE.md after migration
 
-Stays in CLAUDE.md: the opening four lines, Working together, Writing style, Human review gates, Toolchain. The gates change target: `crit docs/specs/<file>.md` after the spec, `crit <findings file>` after review.
+Stays in CLAUDE.md: the opening four lines, Working together, Writing style, Human review gates, Toolchain. The gates now name these commands: `crit docs/specs/<file>.md` after the spec, `crit <findings file>` after review.
 
 Moves out:
 
@@ -232,8 +279,10 @@ Stays under Non-negotiables: never invent technical details, never commit secret
 This repository is the plugin. Layout:
 
 ```
-.claude-plugin/plugin.json
+.claude-plugin/plugin.json    Claude Code manifest
 .claude-plugin/marketplace.json lists this repository as a one-plugin marketplace
+.codex-plugin/plugin.json     Codex manifest
+.agents/plugins/marketplace.json  Codex marketplace
 .github/workflows/check.yml   runs just check on every push
 skills/<name>/SKILL.md
 skills/<name>/references/*.md reference material a review skill loads on demand
@@ -246,19 +295,19 @@ docs/
 CONTEXT.md                    the glossary
 ```
 
-The plugin is named `johns-way`. Renaming later means changing the name field in plugin.json and marketplace.json and the symlink directory.
+The plugin is named `johns-way`. To rename it later, change the name field in plugin.json and marketplace.json, and rename the symlink directory.
 
-The repository is its own marketplace: marketplace.json lists the one plugin with its source at the repository root. Adding the repository as a marketplace and installing `johns-way@johns-way` from it puts a copy under Claude Code's plugin cache. That copy updates only when the version in plugin.json changes.
+The repository is its own marketplace: marketplace.json lists the one plugin, with the repository root as its source. When the user adds the repository as a marketplace and installs `johns-way@johns-way`, Claude Code puts a copy in its plugin cache. Claude Code updates that copy only when the version in plugin.json changes.
 
-For development, `just install` symlinks the repository into `~/.claude/skills/johns-way/`, which Claude Code loads as `johns-way@skills-dir` without an install step. Only one of the two copies is enabled at a time, or every hook fires twice. `claude --plugin-dir .` tests changes. Skills are namespaced `/johns-way:<skill>`.
+For development, `just install` symlinks the repository into `~/.claude/skills/johns-way/`, and Claude Code loads it as `johns-way@skills-dir` without an install step. Enable only one of the two copies. With both enabled, every hook runs twice. To try a change in one session, run `claude --plugin-dir .`. Each skill is named `/johns-way:<skill>`.
 
 ### Codex packaging
 
-The repository also exposes `.codex-plugin/plugin.json` and a Codex marketplace at `.agents/plugins/marketplace.json`, with the plugin source at the repository root. This keeps skills, helpers, and default `hooks/hooks.json` shared. Codex provides the compatibility plugin environment variables and canonical Bash hook input. The Stop hooks prefer the supplied `last_assistant_message`, and Claude transcripts remain the fallback when that field is absent.
+The repository also has a Codex manifest at `.codex-plugin/plugin.json` and a Codex marketplace at `.agents/plugins/marketplace.json`. The marketplace gives the repository root as the plugin source, so both hosts share the skills, the helper commands, and `hooks/hooks.json`. Codex sets the same plugin environment variables as Claude Code, and sends the same hook input for Bash commands. The Stop hooks read the last message from `last_assistant_message` when the hook input has that field, and from the Claude Code transcript otherwise.
 
-`just install` installs both hosts; `just install-claude` and `just install-codex` select one. The Codex installer refreshes a generated snapshot under `.local/codex/plugins/johns-way`, adds a cache suffix to its version, registers `johns-way-local` through the CLI, and reinstalls. The tracked version remains a release version. Deleted source files disappear on reinstall. The public and local copies should not both be enabled.
+`just install` installs the checkout for both hosts. `just install-claude` and `just install-codex` each install it for one. The Codex installer copies the checkout to `.local/codex/plugins/johns-way` and adds a suffix to the version of the copy. It registers the `johns-way-local` marketplace through the CLI and reinstalls the plugin. The version in the tracked manifest stays a release version. A file deleted from the checkout is deleted from the copy at the next install. Enable only one of the public copy and the local copy.
 
-Codex requires a new thread after installation and user trust of hook definitions. Routing maps question tools and helper paths to the host, and the reviewing-own-work skill uses a fresh general subagent with the reviewer instructions. Without subagent support, review runs in a separate thread. The pre-commit skill remains explicitly user-requested, with Codex's `allow_implicit_invocation: false` policy.
+After installation, start a new Codex thread and trust the hook definitions. The routing skill tells Codex which question tool to use and where the helper commands are. Under the reviewing-own-work skill, Codex starts a fresh general subagent with the reviewer instructions. When subagents are unavailable, the user runs the review in a separate thread. The install-pre-commit skill has the Codex policy `allow_implicit_invocation: false`, so Codex runs it only when the user asks.
 
 ## Build order
 
@@ -274,6 +323,6 @@ Each step is usable on its own before the next starts.
 
 ## Deferred
 
-Revisit once the plugin has proven its worth:
+Look at these again once the plugin has been in use for a while:
 
 - Cooldown checks for Docker images and for the JavaScript ecosystem. Each needs its own registry query.

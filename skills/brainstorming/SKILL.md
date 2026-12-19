@@ -5,9 +5,9 @@ description: Exploring and testing ideas with the user over many turns, before a
 
 # Brainstorming
 
-A brainstorm widens the set of ideas and tests them before anything is chosen. It takes many turns, and the user decides how many. The requirements skill has the opposite goal, and it starts only after the brainstorm ends.
+In a brainstorm, you and the user widen the set of ideas and test them before choosing anything. It takes many turns, and the user decides how many. The requirements skill has the opposite goal, and it starts only after the brainstorm ends.
 
-Ask every question in plain chat. A chooser turns an open question into a pick between Claude's options. AskUserQuestion is only for the confirmation at the end.
+Ask every question in plain chat. With a chooser, an open question becomes a pick between your options. AskUserQuestion is only for the confirmation at the end.
 
 ## Before the first turn
 
