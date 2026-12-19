@@ -196,6 +196,8 @@ tests/                            test runner, helpers, and tests
 docs/design.md                    the design
 docs/2026-09-07-ousterhout-review.md  how the plugin applies three ideas from A Philosophy of Software Design
 CONTEXT.md                        the glossary
+CLAUDE.md                         the rules for work on this repository
+AGENTS.md                         a link to CLAUDE.md, which Codex reads under this name
 ```
 
 `claude_desktop_suggested_skills/` contains earlier drafts, kept for reference.
