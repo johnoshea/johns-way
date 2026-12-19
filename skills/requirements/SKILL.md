@@ -41,6 +41,6 @@ Stop when the design stays the same after a round of answers. After three rounds
 
 ## Output
 
-When the user answers a round, only that round's questions are settled. The design message, the spec, and the crit gate are still to come, unless the user names a smaller path.
+When the user answers a round, only that round's questions are settled. The design message, the spec, and the crit gate are still to come, unless the user names a smaller scope.
 
-Medium path: the design as one chat message, as routing describes. Full path: the spec skill, with any open questions carried into the spec's Open questions section.
+Medium scope: the design as one chat message, as routing describes. Full scope: the spec skill, with any open questions carried into the spec's Open questions section.

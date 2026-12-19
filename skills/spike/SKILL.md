@@ -19,6 +19,6 @@ Work on a throwaway branch, `git switch -c spike/<topic>`, or a worktree. No tes
 
 End with a written answer of one paragraph in chat: what was tried, what was found, and the recommendation. If a spec exists, add the answer to its Alternatives considered or Open questions section and commit that.
 
-Then delete the branch: `git switch main` and `git branch -D spike/<topic>`. Start real implementation from main, test-first, on its own path through routing. You may read the spike before you delete it. Never merge or cherry-pick it.
+Then delete the branch: `git switch main` and `git branch -D spike/<topic>`. Start real implementation from main, test-first, as a new request through routing. You may read the spike before you delete it. Never merge or cherry-pick it.
 
 If the budget is used up without an answer, report a failed spike, with what was learned. That is a result too.

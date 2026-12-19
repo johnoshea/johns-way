@@ -1,6 +1,6 @@
 # johns-way
 
-This repository is a Claude Code and Codex plugin, and the plugin is its own marketplace. [docs/design.md](docs/design.md) is the design: the paths, the skills, the hooks, and the reasons for each. When you change behaviour, update the design, README.md, and CONTEXT.md in the same commit.
+This repository is a Claude Code and Codex plugin, and the plugin is its own marketplace. [docs/design.md](docs/design.md) is the design: the scopes, the skills, the hooks, and the reasons for each. When you change behaviour, update the design, README.md, and CONTEXT.md in the same commit.
 
 ## Check
 

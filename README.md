@@ -1,25 +1,25 @@
 # johns-way
 
-johns-way is a plugin for Claude Code and Codex. It gives the agent one fixed way of working on a codebase.
+johns-way is a plugin for Claude Code and Codex. It gives the agent an opinionated way of working on code, based in part on John Ousterhout's "A Philosophy of Software Design".
 
 With the plugin installed, the agent:
 
-- puts every request on a path before it starts work
-- writes a test before it writes the code
+- sets the scope of each request (small, medium, or full) before it starts work
+- writes tests before writing code
 - writes a one-page spec before large work
-- makes one commit per task, so that git is the progress record
-- hands finished work to a second agent for review
+- makes one commit per task
+- sends finished work to a second agent for review
 - rewrites every commit message in plain language before it commits
 
-Hooks enforce the rules that a script can check:
+The plugin adds the following hooks:
 
-- Every commit passes the project's checks.
+- Tests pass on every commit.
 - Commit messages and replies use short sentences.
-- A dependency version is at least 14 days old.
+- A 14-day cooldown period for dependencies.
 - Python runs through uv.
-- The agent asks you about any decision that is yours to make.
+- The agent asks before it acts on a choice. A reply such as "I'll do X unless you object" is blocked.
 
-The plugin is for one person who works alone and commits straight to main. It is opinionated. Read the [design](docs/design.md) for what the plugin does and why.
+See the [design docs](docs/design.md) for more details.
 
 ## Install
 
@@ -32,7 +32,7 @@ Add this repository as a marketplace, then install the plugin from it:
 
 Each skill is then available as `/johns-way:<skill>`. The SessionStart hook loads the routing rules at the start of every session.
 
-Install these tools:
+The plugin assumes these tools are available:
 
 - `bash`, `git`, and `jq`, for the hooks
 - `curl` and `gh`, for the dependency cooldown, which looks up release dates on PyPI and GitHub
@@ -42,7 +42,7 @@ Install these tools:
 
 ### Codex
 
-Use a Codex CLI that has the `codex plugin` command. The plugin was tested with version 0.153.4. Add this repository as a marketplace, then install the plugin from it:
+Add this repository as a marketplace, then install the plugin from it:
 
     codex plugin marketplace add johnoshea/johns-way
     codex plugin add johns-way@johns-way
@@ -75,15 +75,13 @@ Then start a new thread and trust the hooks again in `/hooks`. Codex asks for tr
     codex plugin remove johns-way@johns-way
     codex plugin marketplace remove johns-way
 
-OpenAI documents [plugin packaging](https://developers.openai.com/plugins/build/plugins) and [hook setup](https://learn.chatgpt.com/docs/hooks).
-
 ## How it works
 
-### Paths
+### Scope
 
-The agent puts every request on a path before it starts work. It picks the smallest path that fits the request and names that path in one line. You can name a path in your request. You can also ask for a smaller path at any time.
+Before it starts work, the agent chooses a scope for the request. The scope sets the process that the agent follows, as the table shows. The agent picks the smallest scope that fits the request, and tells you its pick in one line. You can name a scope in your request. You can also ask for a smaller scope at any time.
 
-| Path | When | Process |
+| Scope | When | Process |
 | --- | --- | --- |
 | Small | The change stays inside one module and fits in one commit | A test first, then one commit |
 | Medium | The change is to an interface, a second module, or a persisted shape, in a flow that already exists | A design in one chat message, test-first commits, then a review |
@@ -91,15 +89,16 @@ The agent puts every request on a path before it starts work. It picks the small
 | Spike | The request is a question | Throwaway code on a branch, then a one-paragraph answer. The agent deletes the branch |
 | Brainstorm | You ask to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn. The agent writes no files until you end the brainstorm |
 
-The agent moves to a larger path only after you confirm, and only for one of three reasons:
+The agent moves to a larger scope only after you confirm. It asks you in four cases:
 
 - The change includes a second module's interface.
 - The change includes a persisted data shape.
 - The work includes a decision that is expensive to reverse.
+- The session passes 60 minutes while medium work is in progress. The agent then asks whether to continue as medium or upgrade to full.
 
 ### Specs and progress
 
-On the full path, the agent writes a spec to `docs/specs/YYYY-MM-DD-<topic>.md`. The spec contains the design and a numbered task list. The agent makes one commit per task, and ends each commit message with two trailers:
+For full-scope work, the agent writes a spec to `docs/specs/YYYY-MM-DD-<topic>.md`. The spec contains the design and a numbered task list. The agent makes one commit per task, and ends each commit message with two metadata items:
 
     Spec: docs/specs/2026-09-02-foo.md
     Task: 3
@@ -110,8 +109,8 @@ The commits are the progress record, so the spec is never edited to track progre
 
 | Skill | When the agent uses it, and what it covers |
 | --- | --- |
-| routing | In every session. The SessionStart hook loads it. It contains the paths and the definition of done |
-| requirements | Before it designs medium or full work. The agent states the purpose for you to correct. It then asks numbered questions in rounds, each with a recommended answer |
+| routing | In every session. The SessionStart hook loads it. It contains the scopes and the definition of done |
+| requirements | Before it designs medium or full work. The agent states the purpose, giving you the option to amend it. It then asks numbered questions in rounds, each with a recommended answer |
 | spec | For full work. The agent sketches two approaches, writes the spec, and lists challenges to its own draft. It then notifies you and stops for your review |
 | tdd | For every code change. It contains the Canon TDD loop and the deletion test that every test must pass |
 | implementing | While it works through a task list. It covers one commit per task, resuming in a later session, and amending a spec that proves wrong |
@@ -141,7 +140,7 @@ The commits are the progress record, so the spec is never edited to track progre
 | plain-reply | Stop | Blocks a reply that has a semicolon or a sentence of more than 25 words. Also blocks a reply of more than 250 words, unless its first heading is Summary. Tells the agent to rewrite the reply |
 | gate | Stop, PreToolUse, PostToolUse, UserPromptSubmit | Holds the session while a crit gate is open. Blocks tool calls until your next message, including when a background task finishes in the meantime |
 
-The check target is `just check` when the justfile has a check recipe. Otherwise, in a project with a pyproject.toml, the check target is pytest and ruff, run through uv. The cooldown check reads the staged `uv.lock` and any `uses:` lines added to workflow files. It blocks a version that was released less than 14 days ago.
+If a `justfile` is present with a `just check` recipe, that's used to check code. Otherwise, in a project with a pyproject.toml, the check target is pytest and ruff, run through uv. The cooldown check reads the staged `uv.lock` and any `uses:` lines added to workflow files. It blocks a version that is still within our 14-day cooldown period.
 
 In Claude Code, while the plugin is enabled, two commands are on the Bash PATH. `johns-way-install-pre-commit` installs the commit check as the current repository's git pre-commit hook, so that commits made outside the agent pass the same check. `johns-way-release-date` prints the release date of a package version or an Action ref.
 

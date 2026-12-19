@@ -7,7 +7,7 @@ description: How medium and full work gets built once its design or spec exists.
 
 Work in the main context. Use the tdd skill for every change and the design-rules skill in every refactor step.
 
-## Full path: the spec's task list
+## Full scope: the spec's task list
 
 The spec is committed before the first task. Work the tasks in its Tasks section in order. One task is one commit. Never edit the spec to track progress. The commits are the record.
 
@@ -16,9 +16,9 @@ Add two trailers to each task's commit. The SessionStart hook reads them to comp
     Spec: docs/specs/<file>.md
     Task: <number>
 
-## Medium path: the chat design
+## Medium scope: the chat design
 
-Commit each coherent piece as soon as it is green, with no trailers. When you receive the session check-in, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec and continue on the full path.
+Commit each coherent piece as soon as it is green, with no trailers. When you receive the session check-in, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec and continue at full scope.
 
 ## Every commit
 

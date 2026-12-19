@@ -1,15 +1,15 @@
 ---
 name: routing
-description: How every request is classified and which path it is put on. Injected into every session by the johns-way SessionStart hook. Consult when unsure which path a request is on, or when work changes size mid-task.
+description: How every request is classified and which scope it is given. Injected into every session by the johns-way SessionStart hook. Consult when unsure which scope a request has, or when work changes size mid-task.
 ---
 
 # Routing
 
 In Codex, where a skill names AskUserQuestion, use `request_user_input`. When that tool is unavailable, ask in chat and wait. Find plugin skills by name in the installed skills list. Find `bin/` commands and `agents/reviewer.md` under the plugin root, which is `../..` from this skill, because Codex leaves `bin/` off the PATH. The project's judgment rules are in AGENTS.md for Codex and in CLAUDE.md for Claude Code.
 
-Classify every request before starting work. If the user names a path, use it as stated. Otherwise pick the smallest path that fits the facts below, announce it in one line, and proceed. The classification has no approval gate. If the session status below includes an unfinished spec or uncommitted changes, mention that in one line before starting.
+Classify every request before starting work. If the user names a scope, use it as stated. Otherwise pick the smallest scope that fits the facts below, announce it in one line, and proceed. The classification has no approval gate. If the session status below includes an unfinished spec or uncommitted changes, mention that in one line before starting.
 
-## Paths
+## Scopes
 
 **Small.** The change is inside one module's internals, with no change to an interface another module calls or to a persisted data shape, and fits in one commit. Ask only if the request is ambiguous. The tdd skill, the definition of done, commit. No documents, no review.
 
@@ -21,13 +21,13 @@ Classify every request before starting work. If the user names a path, use it as
 
 **Brainstorm.** The user asks to brainstorm, explore, or validate ideas, and the output is settled ideas. The brainstorming skill. Write no files and start no design until the user ends the brainstorm.
 
-Any bug, failing test, or unexpected behaviour: the debugging skill before any fix, on whichever path the fix then takes.
+Any bug, failing test, or unexpected behaviour: the debugging skill before any fix, at whichever scope the fix then has.
 
-## Changing path
+## Changing scope
 
-Downgrade whenever the remaining work fits a smaller path: say so in one line and continue. When the user names a smaller path, drop to it at once.
+Downgrade whenever the remaining work fits a smaller scope: say so in one line and continue. When the user names a smaller scope, drop to it at once.
 
-Upgrade only on one of these triggers: the change includes a second module's interface; the change includes a persisted data shape; you find a decision that is expensive to reverse. State the trigger and ask with AskUserQuestion whether to step up. Stay on the current path until the user confirms. A feeling that the work is getting complex is never a trigger. When you receive the session check-in message during a medium task, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full.
+Upgrade only on one of these triggers: the change includes a second module's interface; the change includes a persisted data shape; you find a decision that is expensive to reverse. State the trigger and ask with AskUserQuestion whether to step up. Keep the current scope until the user confirms. A feeling that the work is getting complex is never a trigger. When you receive the session check-in message during a medium task, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full.
 
 ## Subagents
 

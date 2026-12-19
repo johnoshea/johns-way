@@ -4,20 +4,20 @@
 
 This plugin replaces Superpowers for one person who works alone and commits straight to main.
 
-It keeps four parts of Superpowers: Canon TDD, systematic debugging, a spec before large work, and a review by an agent with fresh context. It drops four parts that slow the work down: a fresh subagent for each task, a plan document separate from the spec, an approval gate on every path, and the rule to take the larger process when in doubt.
+It keeps four parts of Superpowers: Canon TDD, systematic debugging, a spec before large work, and a review by an agent with fresh context. It drops four parts that slow the work down: a fresh subagent for each task, a plan document separate from the spec, an approval gate at every scope, and the rule to take the larger process when in doubt.
 
 ## Principles
 
-- **Use the smallest path that fits the facts.** The model classifies a request on facts it can count. When two paths fit, it takes the smaller. The user can name the path in the request, or ask for a downgrade at any time, and the model follows at once. An upgrade requires one of three named triggers and the user's confirmation.
+- **Use the smallest scope that fits the facts.** The model classifies a request on facts it can count. When two scopes fit, it takes the smaller. The user can name the scope in the request, or ask for a downgrade at any time, and the model follows at once. An upgrade requires one of three named triggers and the user's confirmation.
 - **Implementation runs in the main context.** Subagents do two jobs: fact-finding during requirements and one review per feature.
 - **One document per feature.** The spec contains the design and the ordered task list. There is no separate plan.
 - **Git is the progress record.** Each task is one commit. The commit message ends with trailers for the spec and the task number. The spec is never edited to track progress.
 - **Hooks contain mechanical rules. Skills contain procedures. CLAUDE.md contains the judgment rules that apply every turn.** Put a rule in the first of those three that can contain it.
 - **Every skill is short enough to read in one go.** Each SKILL.md is under 60 lines, and all of them together are under 800. A skill for a periodic audit may have reference files under `references/`. The model loads those on demand, and they are outside the line budget.
 
-## Paths
+## Scopes
 
-The model classifies every request before it starts work. If the user names a path in the request, the model uses that path. Otherwise the model picks a path, names it in one line, and proceeds. The classification has no approval gate. Each path has its own gate at the point where the user has a real choice to make.
+The model classifies every request before it starts work. If the user names a scope in the request, the model uses that scope. Otherwise the model picks a scope, names it in one line, and proceeds. The classification has no approval gate. Each scope has its own gate at the point where the user has a real choice to make.
 
 ### Small
 
@@ -33,7 +33,7 @@ Criteria: the change is to an interface, a second module, or a persisted shape, 
 
 Process: one round of questions, usually. The design is one chat message: purpose, approach, any new interface in one line, files touched, tests. If the design includes a choice, ask it with AskUserQuestion and wait. When there is one obvious approach, start implementation. TDD. Review. Definition of done.
 
-Documents: none. There is no limit on commits. After a set time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues on the full path. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
+Documents: none. There is no limit on commits. After a set time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues at full scope. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
 
 ### Full
 
@@ -59,7 +59,7 @@ Documents: none. The model writes no file until the user ends the brainstorm.
 
 ### Downgrade and upgrade
 
-Downgrade: at any point, if the remaining work fits a smaller path, say so in one line and continue on the smaller path. The user can ask for a downgrade at any time by naming the smaller path. The model drops to that path at once, without asking.
+Downgrade: at any point, if the remaining work fits a smaller scope, say so in one line and continue at the smaller scope. The user can ask for a downgrade at any time by naming the smaller scope. The model drops to that scope at once, without asking.
 
 Upgrade triggers, and only these:
 
@@ -67,29 +67,29 @@ Upgrade triggers, and only these:
 2. The change includes a persisted data shape.
 3. The work includes a decision that is expensive to reverse.
 
-When a trigger applies, state it and ask with AskUserQuestion whether to upgrade. Stay on the current path until the user confirms. A feeling that the work is getting complex is never a trigger.
+When a trigger applies, state it and ask with AskUserQuestion whether to upgrade. Keep the current scope until the user confirms. A feeling that the work is getting complex is never a trigger.
 
 ## Skills
 
 Each entry gives when the model uses the skill, what the model does under it, and what the result is.
 
-**routing.** The SessionStart hook loads this skill into every session. It contains the path criteria, the downgrade and upgrade rules, the response to the session check-in, the subagent policy, and the definition of done.
+**routing.** The SessionStart hook loads this skill into every session. It contains the scope criteria, the downgrade and upgrade rules, the response to the session check-in, the subagent policy, and the definition of done.
 
 The definition of done: run the project's check target, paste the real output, and treat "should work" as unfinished. Write every commit message to one rule. The subject is an imperative statement of the change to the files. The body gives the reason when the reason is not visible in the diff. Before the commit, the model runs the plainly skill to rewrite the message in plain language. The plainly skill can also send each commit message and explanation to a cold reader. That step is off, so the user sees commit messages and replies in the model's own wording.
 
-The definition of done is in routing so that it applies on every path, including small work, where the model loads no other skill. Routing is under 40 lines.
+The definition of done is in routing so that it applies at every scope, including small work, where the model loads no other skill. Routing is under 40 lines.
 
-**requirements.** Medium and full paths. The model starts with the purpose: the outcome the user is after, who it is for, and how the user will tell it worked. A request that names a feature leaves the purpose open. A design built on a guessed purpose is the most expensive mistake to reverse.
+**requirements.** Medium and full scopes. The model starts with the purpose: the outcome the user is after, who it is for, and how the user will tell it worked. A request that names a feature leaves the purpose open. A design built on a guessed purpose is the most expensive mistake to reverse.
 
 The model writes the purpose back in two or three lines at the head of the first round, and marks each line as said or assumed. When an assumed line would change the design, the model asks about it in that round. The user corrects the purpose while answering. The purpose has no stop of its own, because a stop on every task is the ceremony this plugin removes. The one exception is a purpose with a part missing. The model then asks the purpose question alone in the first round, because every other question depends on its answer. The purpose is then the first lines of the medium design message, and part of the spec's Problem paragraph.
 
-When the user answers a round, only that round's questions are settled. The design message, the spec, and the crit gate still follow, unless the user names a smaller path. This rule is in the skill because no hook has a record of the path.
+When the user answers a round, only that round's questions are settled. The design message, the spec, and the crit gate still follow, unless the user names a smaller scope. This rule is in the skill because no hook has a record of the scope.
 
 The model asks numbered questions in rounds, and gives each a recommended answer as a starting point. The user answers in as much detail as the decision needs. Each round contains every question whose prerequisites are settled. After the purpose, the model asks only about decisions that are expensive to reverse, and states a default for everything else. The model looks facts up and never asks the user for one. Lookups run as background subagents, so the round goes ahead without them.
 
 When the shape of the work is unclear, the first questions are countable: kinds of user, external systems, things that persist, things that happen without a user asking. When a round settles nothing, the model writes two drafts for the user to compare. The model stops asking when a round of answers leaves the design unchanged. After three rounds, it lists the questions still open and waits. The user answers them, or tells the model to draft with them left open.
 
-**spec.** Full path. The model sketches two approaches that differ in where the interfaces fall, and compares them on the design rules. It records the loser under Alternatives considered. It writes the spec in the format under [Spec format](#spec-format).
+**spec.** Full scope. The model sketches two approaches that differ in where the interfaces fall, and compares them on the design rules. It records the loser under Alternatives considered. It writes the spec in the format under [Spec format](#spec-format).
 
 Before it presents the spec, the model runs the pushback pass. It looks for contradictions between sections, and for ambiguity that an implementer would have to guess at. It looks for scope that belongs in a separate change, or that the Problem paragraph does not need. It checks the approach against the actual code. The model ends by sending a push notification, printing `crit docs/specs/<file>.md`, and stopping.
 
@@ -97,7 +97,7 @@ Before it presents the spec, the model runs the pushback pass. It looks for cont
 
 Every test must pass the deletion test: with the test deleted, a defect that the model can name in the code under test is no longer caught. The skill lists the kinds of test that cannot fail and the kinds that repeat another test. In review, a test that cannot fail is a blocking finding. A test that repeats another gets a note that asks for its deletion.
 
-**implementing.** Medium and full paths. The model works through the task list in order. One task is one commit, with the trailers under [Progress tracking](#progress-tracking). In the refactor step, the model asks the questions under [Design rules](#design-rules). When a code change makes CONTEXT.md, README.md, or CLAUDE.md out of date, the model updates the file in the same commit.
+**implementing.** Medium and full scopes. The model works through the task list in order. One task is one commit, with the trailers under [Progress tracking](#progress-tracking). In the refactor step, the model asks the questions under [Design rules](#design-rules). When a code change makes CONTEXT.md, README.md, or CLAUDE.md out of date, the model updates the file in the same commit.
 
 On resume, the model reads the status that the SessionStart hook printed, confirms the next task in one line, and continues. When implementation shows that the spec is wrong, the model stops and states what is wrong and the amendment it proposes. It asks with AskUserQuestion. On approval, it adds the entry to the spec's Amendments section, commits that change, and continues.
 
@@ -123,7 +123,7 @@ The model marks each weakness Must, Ought, or Should. It ranks the weaknesses by
 
 **spike.** See [Spikes](#spikes).
 
-**brainstorming.** Brainstorm path. In a brainstorm, the user and the model widen the set of ideas and test them before choosing anything. The requirements skill has the opposite goal: a design in as few rounds as possible. Under it, the model asks only about decisions that are expensive to reverse and states a default for the rest. If the model handles a request to explore with the requirements skill, the user gets a complete design in the first message and questions about details.
+**brainstorming.** Brainstorm scope. In a brainstorm, the user and the model widen the set of ideas and test them before choosing anything. The requirements skill has the opposite goal: a design in as few rounds as possible. Under it, the model asks only about decisions that are expensive to reverse and states a default for the rest. If the model handles a request to explore with the requirements skill, the user gets a complete design in the first message and questions about details.
 
 When a repo and its documents exist, the model reads them first. The user's request names the topic, so the model starts on it in the first turn, which has the same form as every other turn. The model opens that turn with the idea as it understands it, and holds back any design. It asks a clarifying question first only when it cannot tell what the topic is.
 
@@ -131,7 +131,7 @@ Each turn covers one topic. The model offers two or three ideas that differ in k
 
 The model asks every question in plain chat, and uses AskUserQuestion only for the confirmation at the end. With a chooser, an open question becomes a pick between the model's options. The model says which idea it favours only when the user asks. It may disagree, with reasons, at any time. The model writes no file during a brainstorm, and no memory note.
 
-Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model says so and lists the topics not yet discussed. At the end, the model writes back what was settled, what was dropped, and what is still open. It asks with AskUserQuestion whether that account is correct. The model routes the user's next request as a new request, and the settled ideas are the input to requirements. These rules are in a skill because no hook has a record of the path.
+Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model says so and lists the topics not yet discussed. At the end, the model writes back what was settled, what was dropped, and what is still open. It asks with AskUserQuestion whether that account is correct. The model routes the user's next request as a new request, and the settled ideas are the input to requirements. These rules are in a skill because no hook has a record of the scope.
 
 **domain-language.** Whenever a term is discussed, a class or function with domain meaning is added, or CONTEXT.md is edited. Adapted from Matt Pocock's domain-modeling skill. See [Domain language](#domain-language).
 

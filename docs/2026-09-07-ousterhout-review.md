@@ -100,7 +100,7 @@ The everyday rules have nothing on pulling complexity downward. That is the prac
 
 This keeps "No code in it" and gives the reviewer's first lens something to check the interface against.
 
-**routing, the medium design.** The chat design is "approach, files touched, tests". Change that phrase to "approach, any new interface in one line, files touched, tests". Same line count. Medium is the path whose criterion is that an interface changes, so it is where this matters most.
+**routing, the medium design.** The chat design is "approach, files touched, tests". Change that phrase to "approach, any new interface in one line, files touched, tests". Same line count. Medium is the scope whose criterion is that an interface changes, so it is where this matters most.
 
 **reviewer.md, second lens.** Add "shallow modules" to the list, so the reviewer names the shape and not only the symptom.
 
@@ -138,13 +138,13 @@ Alternatives considered then always has at least one real entry, and the last se
 
 **Rejected: a commit-check rule that blocks a staged spec whose Alternatives considered section is empty.** It would enforce the record and not the comparison, a token entry passes it, and the crit gate already puts the section in front of the user.
 
-**Medium path.** Left alone. See Decisions below.
+**Medium scope.** Left alone. See Decisions below.
 
 ## Decisions
 
 Settled at review.
 
-1. **Design twice applies to the spec only.** Medium is where most interface changes happen, but it is also the path built for speed. The rule goes into the spec skill first, and medium follows only if it earns its keep there.
+1. **Design twice applies to the spec only.** Medium is where most interface changes happen, but it is also the scope built for speed. The rule goes into the spec skill first, and medium follows only if it earns its keep there.
 2. **"Deep" is defined inline in the design-rules bullet, with no CONTEXT.md entry.** CONTEXT.md is the glossary of the plugin's own domain. "Deep" is Ousterhout's term for a property of the user's code.
 
 ## Consequences for the docs

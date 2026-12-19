@@ -1,15 +1,15 @@
 # Glossary
 
-**Path**: the size class a request is worked on, one of small, medium, full, spike, or brainstorm, each with its own process.
-_Avoid_: tier, mode, track, level.
+**Scope**: the size class of a request, one of small, medium, full, spike, or brainstorm, each with its own process.
+_Avoid_: path, tier, mode, track, level.
 
-**Routing**: classifying a request onto a path before work starts.
+**Routing**: choosing the scope of a request before work starts.
 _Avoid_: triage, sizing.
 
-**Upgrade**: moving a request to a larger path mid-task, on one of three named triggers and with the user's confirmation.
+**Upgrade**: moving a request to a larger scope mid-task, on one of three named triggers and with the user's confirmation.
 _Avoid_: escalate, promote.
 
-**Downgrade**: moving a request to a smaller path mid-task, at once and without asking.
+**Downgrade**: moving a request to a smaller scope mid-task, at once and without asking.
 _Avoid_: de-escalate, demote.
 
 **Purpose**: the outcome the user is after, who it is for, and how the user will tell it worked.
@@ -18,7 +18,7 @@ _Avoid_: intent, goal, motivation.
 **Brainstorm**: a conversation of many turns that widens the set of ideas and tests them before any design, ended only by the user.
 _Avoid_: ideation, discovery, exploration phase.
 
-**Spec**: the one file per full-path feature, under `docs/specs/`, holding the design and its ordered task list.
+**Spec**: the one file per full-scope feature, under `docs/specs/`, holding the design and its ordered task list.
 _Avoid_: plan, design doc, RFC.
 
 **Task**: one numbered line under a spec's Tasks heading, completed by exactly one commit.
@@ -67,5 +67,5 @@ _Avoid_: deployment, release.
 
 A **Spec** contains many **Tasks**, and each **Task** is completed by one commit with **Trailers**.
 A **Spec**'s Problem paragraph contains the **Purpose**.
-Each request is on one **Path**. The agent chooses it during **Routing**, and changes it with an **Upgrade** or a **Downgrade**.
+Each request has one **Scope**. The agent chooses it during **Routing**, and changes it with an **Upgrade** or a **Downgrade**.
 The **Check** is the **Cooldown** followed by the **Check target**.
