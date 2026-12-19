@@ -174,11 +174,11 @@ enforce-uv and ask-dont-announce were hooks in the user's settings.json before t
 **gate.** One script runs on Stop, PreToolUse, PostToolUse, and UserPromptSubmit. It keeps one state file per session under the plugin's data directory.
 
 - On Stop, the script opens the gate when the last message has the crit command on a line of its own.
-- On PreToolUse, while the gate is open, the script blocks every tool call except AskUserQuestion. It tells the model to reply in one line and print the command again.
+- On PreToolUse, while the gate is open, the script blocks every tool call except the question tool. That tool is AskUserQuestion in Claude Code and `request_user_input` in Codex. The script tells the model to reply in one line and print the command again.
 - On UserPromptSubmit, the script closes the gate at the user's next prompt. Claude Code also delivers the notice of a finished background task as a prompt. For such a notice, the script keeps the gate open and adds context that tells the model to wait.
 - On PostToolUse, for a `crit` command that runs in the background, the script records the run's task id. Until the notice for that task arrives, the script allows only reads of that task's output file. A printed crit command leaves the record unchanged.
 
-The SessionStart hook removes the state file on startup, resume, clear, and fork, and keeps it on compaction. Codex supplies the same four events and the same `prompt` field. The gate is a hook because a written rule was not enough: the model treats a task notice as a prompt and starts work on it.
+The SessionStart hook removes the state file on startup, resume, clear, and fork, and keeps it on compaction. Codex supplies the same four events and the same `prompt` field. Codex has no notices for finished background tasks, so in Codex the script never keeps the gate open for a notice and never records a crit run. The gate is a hook because a written rule was not enough: the model treats a task notice as a prompt and starts work on it.
 
 **No Stop hook for uncommitted changes.** A Stop hook could block the model from ending its turn while tracked files have uncommitted changes. The plugin has no such hook. The commit check already ensures that every commit passes the tests. The model also has good reasons to stop with uncommitted changes: when it asks about a spec amendment, and after a failed fix.
 
@@ -289,7 +289,7 @@ skills/<name>/references/*.md reference material a review skill loads on demand
 hooks/hooks.json
 hooks/*.sh
 agents/<name>.md              subagent definitions, referenced as johns-way:<name>
-bin/                          executables on the Bash PATH while the plugin is enabled
+bin/                          helper commands, on the Bash PATH in Claude Code
 tests/
 docs/
 CONTEXT.md                    the glossary
@@ -303,11 +303,11 @@ For development, `just install` symlinks the repository into `~/.claude/skills/j
 
 ### Codex packaging
 
-The repository also has a Codex manifest at `.codex-plugin/plugin.json` and a Codex marketplace at `.agents/plugins/marketplace.json`. The marketplace gives the repository root as the plugin source, so both hosts share the skills, the helper commands, and `hooks/hooks.json`. Codex sets the same plugin environment variables as Claude Code, and sends the same hook input for Bash commands. The Stop hooks read the last message from `last_assistant_message` when the hook input has that field, and from the Claude Code transcript otherwise.
+The repository also has a Codex manifest at `.codex-plugin/plugin.json` and a Codex marketplace at `.agents/plugins/marketplace.json`. The marketplace gives the repository root as the plugin source, so both hosts share the skills, the helper commands, and `hooks/hooks.json`. For hook commands, Codex sets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` as well as its own `PLUGIN_ROOT` and `PLUGIN_DATA`. Codex names its shell tool `Bash` in hook input and puts the command in `tool_input.command`, as Claude Code does. Codex leaves `bin/` off the PATH, loads no agent definition from a plugin, and reads `AGENTS.md` in place of `CLAUDE.md`. The Stop hooks read the last message from `last_assistant_message` when the hook input has that field, and from the Claude Code transcript otherwise.
 
 `just install` installs the checkout for both hosts. `just install-claude` and `just install-codex` each install it for one. The Codex installer copies the checkout to `.local/codex/plugins/johns-way` and adds a suffix to the version of the copy. It registers the `johns-way-local` marketplace through the CLI and reinstalls the plugin. The version in the tracked manifest stays a release version. A file deleted from the checkout is deleted from the copy at the next install. Enable only one of the public copy and the local copy.
 
-After installation, start a new Codex thread and trust the hook definitions. The routing skill tells Codex which question tool to use and where the helper commands are. Under the reviewing-own-work skill, Codex starts a fresh general subagent with the reviewer instructions. When subagents are unavailable, the user runs the review in a separate thread. The install-pre-commit skill has the Codex policy `allow_implicit_invocation: false`, so Codex runs it only when the user asks.
+After installation, start a new Codex thread and trust the hook definitions. Codex asks for trust again whenever a file in the plugin changes, and runs no hook until the user gives it. The routing skill tells Codex which question tool to use and where the helper commands are. Under the reviewing-own-work skill, Codex starts a fresh general subagent with the reviewer instructions. When subagents are unavailable, the user runs the review in a separate thread. The install-pre-commit skill has the Codex policy `allow_implicit_invocation: false`, so Codex runs it only when the user asks.
 
 ## Build order
 

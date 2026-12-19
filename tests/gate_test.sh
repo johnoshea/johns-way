@@ -81,6 +81,12 @@ test_asking_a_question_is_allowed_at_the_gate() {
     pre_tool AskUserQuestion '{"questions": []}'
 }
 
+# request_user_input is the name of Codex's question tool.
+test_asking_a_question_in_codex_is_allowed_at_the_gate() {
+    open_gate
+    pre_tool request_user_input '{"questions": []}'
+}
+
 test_without_a_gate_tools_are_allowed() {
     pre_tool Bash '{"command": "ls"}'
 }

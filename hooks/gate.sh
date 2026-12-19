@@ -58,7 +58,8 @@ Stop)
 PreToolUse)
     [ -f "$gate" ] || exit 0
     tool=$(field .tool_name)
-    [ "$tool" = AskUserQuestion ] && exit 0
+    # The question tool: AskUserQuestion in Claude Code, request_user_input in Codex.
+    case $tool in AskUserQuestion | request_user_input) exit 0 ;; esac
     read -r kind task < "$gate"
     if [ "$kind" = crit ]; then
         [ "$tool" = TaskOutput ] && exit 0

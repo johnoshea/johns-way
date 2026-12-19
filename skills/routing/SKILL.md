@@ -5,7 +5,7 @@ description: How every request is classified and which path it is put on. Inject
 
 # Routing
 
-In Codex, where a skill names AskUserQuestion, use Codex's question tool. If there is none, ask in chat and wait. Find plugin skills by name in the installed skills list. Find `bin/` commands and `agents/reviewer.md` under the plugin root, which is `../..` from this skill, because `bin/` may be off the PATH. The project's judgment rules are in AGENTS.md for Codex and in CLAUDE.md for Claude Code.
+In Codex, where a skill names AskUserQuestion, use `request_user_input`. When that tool is unavailable, ask in chat and wait. Find plugin skills by name in the installed skills list. Find `bin/` commands and `agents/reviewer.md` under the plugin root, which is `../..` from this skill, because Codex leaves `bin/` off the PATH. The project's judgment rules are in AGENTS.md for Codex and in CLAUDE.md for Claude Code.
 
 Classify every request before starting work. If the user names a path, use it as stated. Otherwise pick the smallest path that fits the facts below, announce it in one line, and proceed. The classification has no approval gate. If the session status below includes an unfinished spec or uncommitted changes, mention that in one line before starting.
 

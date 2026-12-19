@@ -22,7 +22,7 @@ Hooks contain mechanical rules. Skills contain procedures. Put a rule in the fir
 
 - A hook reads its input as JSON on stdin. When a hook exits with code 2, Claude Code blocks the tool call and shows the stderr message to the model. When a hook prints JSON with `additionalContext` on stdout, Claude Code adds it to the model's context.
 - Build paths inside the plugin from `${CLAUDE_PLUGIN_ROOT}`. Store state that must be kept after an update under `${CLAUDE_PLUGIN_DATA}`.
-- Check the hook contract against the Claude Code docs before relying on a field or an exit code.
+- Check the hook contract against the Claude Code docs and the Codex hooks docs before relying on a field or an exit code.
 
 ## Releasing
 

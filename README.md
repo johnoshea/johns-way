@@ -55,11 +55,13 @@ Codex runs a plugin's hooks only after you trust them. After you install the plu
 
 In the CLI, select a skill with the skill picker (`$`). In the app, ask Codex to use johns-way, or choose a skill from the composer.
 
-Both hosts use the same skills and hooks. Codex differs from Claude Code in three ways:
+Both hosts use the same skills and hooks. Codex differs from Claude Code in five ways:
 
-- Where a skill names AskUserQuestion, Codex uses its own question tool.
+- Where a skill names AskUserQuestion, Codex uses its own question tool, `request_user_input`. By default that tool is available only in Plan mode. In other modes, the agent asks in chat and waits.
 - For the review, Codex starts a general subagent and gives it the instructions in `agents/reviewer.md`. Codex has no named reviewer agent. If your Codex has no subagents, run the review in a separate thread.
-- When `bin/` is off the PATH, the agent runs each helper command by its path inside the plugin.
+- Codex leaves `bin/` off the PATH, so the agent runs each helper command by its path inside the plugin.
+- Codex reads `AGENTS.md` and ignores `CLAUDE.md`. Put your own judgment rules in `AGENTS.md`.
+- Codex has no notices for finished background tasks, so the gate hook only blocks tool calls until your next message.
 
 The hooks run only in a Codex build that supports plugin hooks, and only after you trust them. Without the hooks, the skills still work. You then ask for the routing skill yourself, and no script enforces the mechanical rules. Install the same tools as for Claude Code.
 
@@ -68,7 +70,7 @@ To update a copy installed from the public marketplace:
     codex plugin marketplace upgrade johns-way
     codex plugin add johns-way@johns-way
 
-Then start a new thread and review any changed hooks. To uninstall:
+Then start a new thread and trust the hooks again in `/hooks`. Codex asks for trust again whenever a file in the plugin changes, and runs no hook until you give it. To uninstall:
 
     codex plugin remove johns-way@johns-way
     codex plugin marketplace remove johns-way
@@ -141,7 +143,7 @@ The commits are the progress record, so the spec is never edited to track progre
 
 The check target is `just check` when the justfile has a check recipe. Otherwise, in a project with a pyproject.toml, the check target is pytest and ruff, run through uv. The cooldown check reads the staged `uv.lock` and any `uses:` lines added to workflow files. It blocks a version that was released less than 14 days ago.
 
-While the plugin is enabled, two commands are on the Bash PATH. `johns-way-install-pre-commit` installs the commit check as the current repository's git pre-commit hook, so that commits made outside the agent pass the same check. `johns-way-release-date` prints the release date of a package version or an Action ref.
+In Claude Code, while the plugin is enabled, two commands are on the Bash PATH. `johns-way-install-pre-commit` installs the commit check as the current repository's git pre-commit hook, so that commits made outside the agent pass the same check. `johns-way-release-date` prints the release date of a package version or an Action ref.
 
 ## Developing
 
@@ -161,7 +163,7 @@ An edit to a skill takes effect at once. After an edit to a hook, run `/reload-p
 
 `just install` copies the checkout into `.local/codex/plugins/johns-way/`, which git ignores. It registers that copy as a local marketplace and installs `johns-way@johns-way-local`. It requires `codex`, `jq`, and `rsync`.
 
-Run `just install` again after every edit, including after you delete a skill. Each run replaces the copy and gives it a new version suffix, so that Codex loads the new copy. The version in the tracked manifest stays the same. After each install, start a new thread and review any changed hooks in `/hooks`.
+Run `just install` again after every edit, including after you delete a skill. Each run replaces the copy and gives it a new version suffix, so that Codex loads the new copy. The version in the tracked manifest stays the same. After each install, start a new thread and trust the hooks again in `/hooks`.
 
 If the public Codex copy is installed, remove it first with `codex plugin remove johns-way@johns-way`. With both copies installed, Codex loads every skill and hook twice. To switch back to the public copy, remove `johns-way@johns-way-local` and the `johns-way-local` marketplace, then follow the Codex install steps above.
 
@@ -189,7 +191,7 @@ skills/<name>/references/         reference material a review skill loads on dem
 hooks/hooks.json                  hook registrations
 hooks/*.sh                        hook scripts
 agents/reviewer.md                the review subagent
-bin/                              executables on the Bash PATH while the plugin is enabled
+bin/                              helper commands, on the Bash PATH in Claude Code
 tests/                            test runner, helpers, and tests
 docs/design.md                    the design
 docs/2026-09-07-ousterhout-review.md  how the plugin applies three ideas from A Philosophy of Software Design
