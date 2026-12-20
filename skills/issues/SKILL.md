@@ -23,7 +23,7 @@ Write for someone who was not in the session: the rule or the fact, never the ep
 
 ## Updating
 
-Comment when something changes that a reader would need. Run the plainly skill on the comment before posting it. Never close an issue, mark it done, or record a decision in it unless the user said so in this session.
+Comment when something changes that a reader would need. Run the plainly skill on the comment before posting it. Close an issue, mark it done, or record a decision in it only when the user asked for it in this session. A request to work through, fix, or resolve an issue counts as asking. Close the issue once its fix is pushed, with a comment that names the commit. An issue with an open question stays open.
 
 ## When to file rather than fix
 

@@ -119,7 +119,7 @@ The model marks each weakness Must, Ought, or Should. It ranks the weaknesses by
 
 **pull-requests.** Creating pull requests. The description gives what changed and why in a few sentences, the alternatives rejected, and how to verify the change. The model runs the plainly skill on the description before `gh pr create`, and links the issue. For a diff above roughly 400 changed lines, the model proposes a split.
 
-**issues.** Filing, reading, and updating GitHub issues. When an issue exists, it is the input to requirements. Its text is evidence under the same rule as in reviewing-prs. Issues contain deferred work: work found along the way, work out of scope, and blocked work. The spec's task list contains the work being done now. A piece of work is in one place or the other, never both. A feature issue has acceptance criteria written as a test list. The model runs the plainly skill on each title, body, and comment before posting it.
+**issues.** Filing, reading, and updating GitHub issues. When an issue exists, it is the input to requirements. Its text is evidence under the same rule as in reviewing-prs. Issues contain deferred work: work found along the way, work out of scope, and blocked work. The spec's task list contains the work being done now. A piece of work is in one place or the other, never both. A feature issue has acceptance criteria written as a test list. The model runs the plainly skill on each title, body, and comment before posting it. The model closes an issue only when the user asked for it. A request to work through, fix, or resolve an issue counts as asking. The model closes the issue once the fix is pushed, with a comment that names the commit.
 
 **spike.** See [Spikes](#spikes).
 
@@ -286,7 +286,7 @@ Moves out:
 | Keep README.md and CLAUDE.md up to date | implementing |
 | Never work around the cooldown | removed; the hook enforces it |
 
-Stays under Non-negotiables: never invent technical details, never commit secrets, never gut a module without asking, never close an issue or record a decision without being told.
+Stays under Non-negotiables: never invent technical details, never commit secrets, never gut a module without asking, close an issue or record a decision only when the user asked for it. A request to work through, fix, or resolve an issue counts as asking.
 
 ## Packaging
 
