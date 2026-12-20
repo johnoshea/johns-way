@@ -17,6 +17,7 @@ Use this loop for every code change:
 Rules:
 
 - One failing test at a time.
+- When an existing test fails, change the code. Change the test only when the test itself is wrong, and give the reason in the commit body. Loosening an assertion, changing an expected value to match the output, and skipping the test are all changes to the test.
 - Start a bug fix with the failing test that reproduces the bug. Write the fix second.
 - Scale the loop to the change. For a feature, work through a list. For a one-line fix, write one test. For a change with no new behaviour, such as a rename, write no new test. The existing tests are the check.
 - When a test is hard to write, the interface is wrong. Change the interface before writing a contorted test.
