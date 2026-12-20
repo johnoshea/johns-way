@@ -37,8 +37,12 @@ Revise per the user's rulings. A spec with unresolved challenges is not done.
 
 ## Gate
 
-Commit the spec. Send a PushNotification, when the host has that tool, saying the spec is ready for crit. Print this and stop:
+Commit the spec by path, so that a change already staged stays out of the commit. `git add` a new spec first, because `git commit -- <path>` accepts only tracked files. Name CONTEXT.md too when the spec added a term to it:
+
+    git commit -m "<message>" -- docs/specs/<file>.md CONTEXT.md
+
+Send a PushNotification, when the host has that tool, saying the spec is ready for crit. Print this and stop:
 
     crit docs/specs/<file>.md
 
-Apply the user's comments as revisions, commit, and print the command again. If the user asks a question or for clarification in a comment, the round is not settled. Answer it inside the spec, reply to the comment, and run the next crit round. Change no other file until a round ends with agreements only. Repeat until the user says the spec is approved. Start implementation only then, with the implementing skill.
+Apply the user's comments as revisions, commit them by path, and print the command again. If the user asks a question or for clarification in a comment, the round is not settled. Answer it inside the spec, reply to the comment, and run the next crit round. Change no other file until a round ends with agreements only. Repeat until the user says the spec is approved. Start implementation only then, with the implementing skill.

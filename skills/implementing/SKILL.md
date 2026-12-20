@@ -32,7 +32,7 @@ The SessionStart hook prints any spec with unfinished tasks, its next task, and 
 
 ## When the spec is wrong
 
-During implementation, you may find that an approach, a task, or an assumption in the spec is wrong. Stop. State what is wrong and the proposed amendment, and ask with AskUserQuestion. On approval, add a dated entry to the spec's Amendments section giving what changed and why, commit that change on its own, and continue. Never change the spec silently.
+During implementation, you may find that an approach, a task, or an assumption in the spec is wrong. Stop. State what is wrong and the proposed amendment, and ask with AskUserQuestion. On approval, add a dated entry to the spec's Amendments section giving what changed and why, commit that change on its own by path as in the spec skill's Gate section, and continue. Never change the spec silently.
 
 ## Finishing
 

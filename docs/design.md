@@ -91,7 +91,7 @@ When the shape of the work is unclear, the first questions are countable: kinds 
 
 **spec.** Full scope. The model sketches two approaches that differ in where the interfaces fall, and compares them on the design rules. It records the loser under Alternatives considered. It writes the spec in the format under [Spec format](#spec-format).
 
-Before it presents the spec, the model runs the pushback pass. It looks for contradictions between sections, and for ambiguity that an implementer would have to guess at. It looks for scope that belongs in a separate change, or that the Problem paragraph does not need. It checks the approach against the actual code. The model ends by sending a push notification, printing `crit docs/specs/<file>.md`, and stopping.
+Before it presents the spec, the model runs the pushback pass. It looks for contradictions between sections, and for ambiguity that an implementer would have to guess at. It looks for scope that belongs in a separate change, or that the Problem paragraph does not need. It checks the approach against the actual code. The model commits the spec, each revision, and each later amendment by path, with `git commit -- <path>`. A plain `git commit` would also take any unrelated change that is already staged. The model ends by sending a push notification, printing `crit docs/specs/<file>.md`, and stopping.
 
 **tdd.** Every code change. The Canon TDD loop: write the test list, pick one test, watch it fail, write the minimum code, refactor as a separate step, repeat. For a test that expects an error, the model asks whether a change to the contract could make that case normal. The model scales the loop to the change: a tiny fix has one test. A bug fix starts with the failing test that reproduces the bug.
 
