@@ -40,8 +40,10 @@ message=$(
         inside && line == delimiter { inside = 0; next }
         inside { print }
     '
+    # git stores each -m value as its own paragraph, so a blank line follows each.
     printf '%s\n' "$command" | grep -oE -- "(-m|--message)[[:space:]=]+(\"[^\"]*\"|'[^']*')" \
-        | sed -E "s/^(-m|--message)[[:space:]=]+//; s/^[\"'](.*)[\"']\$/\1/" || true
+        | sed -E "s/^(-m|--message)[[:space:]=]+//; s/^[\"'](.*)[\"']\$/\1/" \
+        | awk '{ print; print "" }' || true
 )
 
 # One idea per sentence: long-sentences.sh prints any sentence over 25 words

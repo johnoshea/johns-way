@@ -163,7 +163,7 @@ The start times are stored under the plugin's data directory, one file per sessi
 
 **Commit check.** PreToolUse on Bash when the command runs `git commit`. The hook runs the cooldown check. It then runs `just check` when the justfile has a check recipe, or pytest and ruff through uv when there is a pyproject.toml. On a failure, it blocks the commit with exit code 2 and prints the output. It always blocks a commit with `--no-verify`.
 
-The hook reads the commit message from `-m` arguments and heredocs. It blocks a message that has a semicolon or a sentence of more than 25 words. The limit keeps each sentence to one idea, for a reader who was not in the session. The hook cannot read a message given through `-F` or an editor.
+The hook reads the commit message from `-m` arguments and heredocs. It reads each `-m` value as its own paragraph, as git stores it. It blocks a message that has a semicolon or a sentence of more than 25 words. The limit keeps each sentence to one idea, for a reader who was not in the session. The hook cannot read a message given through `-F` or an editor.
 
 When the repository's own pre-commit hook is the one this plugin installed, git runs the same check. This hook then skips the check, so that it runs once.
 

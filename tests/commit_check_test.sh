@@ -114,6 +114,15 @@ test_blocks_a_message_with_a_semicolon() {
     assert_contains "$output" "semicolon"
 }
 
+test_reads_each_m_argument_as_its_own_paragraph() {
+    make_repo
+    printf 'check:\n    true\n' > justfile
+    subject="one two three four five six seven eight nine ten eleven twelve thirteen"
+    body="fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix."
+    code=0; output=$(hook "git commit -m \"$subject\" -m \"$body\"") || code=$?
+    assert_eq 0 "$code"
+}
+
 test_reads_a_heredoc_message_and_joins_its_wrapped_lines() {
     make_repo
     printf 'check:\n    true\n' > justfile
