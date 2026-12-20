@@ -18,7 +18,7 @@ Add two trailers to each task's commit. The SessionStart hook reads them to comp
 
 ## Medium scope: the chat design
 
-Commit each coherent piece as soon as it is green, with no trailers. When you receive the session check-in, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec and continue at full scope.
+Commit each coherent piece as soon as it is green, with no trailers. When you receive the session check-in, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec, commit it by path as in the spec skill's Gate section, and continue at full scope.
 
 ## Every commit
 

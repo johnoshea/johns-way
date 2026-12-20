@@ -17,7 +17,7 @@ Work on a throwaway branch, `git switch -c spike/<topic>`, or a worktree. No tes
 
 ## Ending
 
-End with a written answer of one paragraph in chat: what was tried, what was found, and the recommendation. If a spec exists, add the answer to its Alternatives considered or Open questions section and commit that.
+End with a written answer of one paragraph in chat: what was tried, what was found, and the recommendation. If a spec exists, run `git switch main`, add the answer to its Alternatives considered or Open questions section, and commit the spec by path as in the spec skill's Gate section.
 
 Then delete the branch: `git switch main` and `git branch -D spike/<topic>`. Start real implementation from main, test-first, as a new request through routing. You may read the spike before you delete it. Never merge or cherry-pick it.
 

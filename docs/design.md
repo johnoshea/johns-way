@@ -33,7 +33,7 @@ Criteria: the change is to an interface, a second module, or a persisted shape, 
 
 Process: one round of questions, usually. The design is one chat message: purpose, approach, any new interface in one line, files touched, tests. If the design includes a choice, ask it with AskUserQuestion and wait. When there is one obvious approach, start implementation. TDD. Review. Definition of done.
 
-Documents: none. There is no limit on commits. After a set amount of working time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file, and continues at full scope. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
+Documents: none. There is no limit on commits. After a set amount of working time in the session, the session check-in hook tells the model to ask whether to continue as medium or upgrade to full. See [Hooks](#hooks). If a medium task is interrupted before its last commit, the model starts the next session by writing the chat design into a spec file. It commits the spec by path, so that the interrupted task's changes stay out of that commit. It then continues at full scope. The SessionStart hook reports uncommitted changes, so the model can tell that a task was interrupted.
 
 ### Full
 
@@ -239,7 +239,7 @@ A spike is for answering a question. Rules:
 
 - Before starting, state the question, a turn budget, and what evidence would answer it.
 - Work on a throwaway branch or worktree. No TDD, no review.
-- End with a written answer of one paragraph, in chat, and in the spec's Alternatives or Open questions section if a spec exists.
+- End with a written answer of one paragraph, in chat, and in the spec's Alternatives or Open questions section if a spec exists. Switch to main before adding the answer to the spec, so that the commit outlives the spike branch. Commit the spec by path.
 - Delete the branch. Start real implementation from main, test-first. Read the spike before you delete it if that helps. Never merge it.
 - When the budget is used up without an answer, report a failed spike.
 
