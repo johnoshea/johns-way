@@ -41,4 +41,4 @@ Commit the spec. Send a PushNotification, when the host has that tool, saying th
 
     crit docs/specs/<file>.md
 
-Apply the user's comments as revisions, commit, and print the command again. Repeat until the user says the spec is approved. Start implementation only then, with the implementing skill.
+Apply the user's comments as revisions, commit, and print the command again. If the user asks a question or for clarification in a comment, the round is not settled. Answer it inside the spec, reply to the comment, and run the next crit round. Change no other file until a round ends with agreements only. Repeat until the user says the spec is approved. Start implementation only then, with the implementing skill.

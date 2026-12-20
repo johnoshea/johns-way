@@ -271,7 +271,7 @@ These rules are in the design-rules skill. The model applies them in three place
 
 ## CLAUDE.md after migration
 
-Stays in CLAUDE.md: the opening four lines, Working together, Writing style, Human review gates, Toolchain. The gates now name these commands: `crit docs/specs/<file>.md` after the spec, `crit <findings file>` after review.
+Stays in CLAUDE.md: the opening four lines, Working together, Writing style, the gate for questions to the user, Toolchain. The crit gates are only in the spec and reviewing-own-work skills. They print `crit docs/specs/<file>.md` after the spec and `crit <findings file>` after review. The gate hook also accepts these commands with a leading slash.
 
 Moves out:
 

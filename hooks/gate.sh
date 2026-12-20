@@ -53,7 +53,7 @@ Stop)
     if [ -f "$gate" ] && grep -q '^crit ' "$gate"; then
         exit 0
     fi
-    if grep -Eq '^[[:space:]]*crit([[:space:]]+[^[:space:]]+)?[[:space:]]*$' <<< "$(last_message)"; then
+    if grep -Eq '^[[:space:]]*/?crit([[:space:]]+[^[:space:]]+)?[[:space:]]*$' <<< "$(last_message)"; then
         open_gate gate
     fi
     ;;

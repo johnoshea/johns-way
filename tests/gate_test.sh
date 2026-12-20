@@ -57,6 +57,11 @@ test_a_crit_command_with_a_path_opens_the_gate() {
     assert_eq gate "$(cat "$(gate_file)")"
 }
 
+test_a_slash_crit_command_opens_the_gate() {
+    stop_with_message $'Spec committed.\n\n```\n/crit docs/specs/2026-09-06-topic.md\n```'
+    assert_eq gate "$(cat "$(gate_file)")"
+}
+
 test_an_ordinary_message_opens_no_gate() {
     stop_with_message "Done. All tests pass. Run crit when you like."
     [ ! -f "$(gate_file)" ]

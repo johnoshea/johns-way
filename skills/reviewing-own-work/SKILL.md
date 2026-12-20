@@ -27,4 +27,4 @@ Send a PushNotification, when the host has that tool, with the number of finding
 
     crit <path to review-findings.md>
 
-If the user's comments conflict with the reviewer's findings, follow the user's comments. Fix what the user asks for, commit, and run the definition of done from routing.
+If the user asks a question or for clarification in a comment, the round is not settled. Answer it inside the findings file, reply to the comment, and run the next crit round. Change no other file until a round ends with agreements only. If the user's comments conflict with the reviewer's findings, follow the user's comments. Fix what the user asks for, commit, and run the definition of done from routing.
