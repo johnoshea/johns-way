@@ -87,7 +87,7 @@ Before it starts work, the agent chooses a scope for the request. The scope sets
 | Medium | The change is to an interface, a second module, or a persisted shape, in a flow that already exists | A design in one chat message, test-first commits, then a review |
 | Full | The work is a new flow or subsystem, or includes a decision that is expensive to reverse | Requirements, a spec with an ordered task list, one commit per task, then a review |
 | Spike | The request is a question | Throwaway code on a branch, then a one-paragraph answer. The agent deletes the branch |
-| Brainstorm | You ask to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn. The agent writes no files until you end the brainstorm |
+| Brainstorm | You ask to brainstorm, explore, or validate ideas | Many turns in plain chat, one topic per turn. The agent writes a file only when you stop with a big topic undecided, or when you ask for one |
 
 The agent moves to a larger scope only after you confirm. It asks you in four cases:
 
@@ -119,7 +119,7 @@ The commits are the progress record, so the spec is never edited to track progre
 | design-rules | When it designs an interface, or judges how complex a diff is |
 | domain-language | When it reads or edits the project's glossary in `CONTEXT.md` |
 | spike | To answer a feasibility question with throwaway code |
-| brainstorming | To explore and test ideas before any design exists. Each turn covers one topic, offers two or three different ideas, and ends with one open question. You decide when the brainstorm ends |
+| brainstorming | To explore and test ideas before any design exists. Each turn covers one topic, offers two or three different ideas, and ends with one open question. Big topics come first, and turns get shorter when your answers do. If you stop with a big topic undecided, the agent saves the account to `docs/brainstorms/`. You decide when the brainstorm ends |
 | issues | To file and read GitHub issues |
 | pull-requests | To write a pull request |
 | reviewing-prs | To review other people's pull requests |

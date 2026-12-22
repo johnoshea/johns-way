@@ -55,7 +55,7 @@ Criteria: the user asks to brainstorm, explore, or validate ideas, and the outpu
 
 Process: the brainstorming skill. Many turns in plain chat, one topic per turn. The user ends it.
 
-Documents: none. The model writes no file until the user ends the brainstorm.
+Documents: none, unless the user stops with a big topic set aside. Then the model saves the account to `docs/brainstorms/YYYY-MM-DD-<topic>.md`.
 
 ### Downgrade and upgrade
 
@@ -127,11 +127,13 @@ The model marks each weakness Must, Ought, or Should. It ranks the weaknesses by
 
 When a repo and its documents exist, the model reads them first. The user's request names the topic, so the model starts on it in the first turn, which has the same form as every other turn. The model opens that turn with the idea as it understands it, and holds back any design. It asks a clarifying question first only when it cannot tell what the topic is.
 
-Each turn covers one topic. The model offers two or three ideas that differ in kind, each with its cost. It ends with one open question that has no recommended answer. The model challenges an assumption, in the request or in the user's last answer, only when the assumption looks weak. If every turn required a challenge, the model would invent one.
+Each turn covers one topic. In a full turn, the model offers two or three ideas that differ in kind, each with its cost. It ends with one open question that has no recommended answer. The model challenges an assumption only when it can name what would go wrong in a situation the user described. The rule has its own section in the skill, because a model that reads it as a part of every turn invents challenges.
 
-The model asks every question in plain chat, and uses AskUserQuestion only for the confirmation at the end. With a chooser, an open question becomes a pick between the model's options. The model says which idea it favours only when the user asks. It may disagree, with reasons, at any time. The model writes no file during a brainstorm, and no memory note.
+The user's energy falls over a long brainstorm. So the model takes the topics that are hardest to undo first. After a one-line answer, it asks one small question with a suggested answer until the user writes at length again. It puts the small topics in one list, each with a suggested answer. When a big topic turns up after the answers have become short, the model flags it and sets it aside. No design that depends on that topic starts until the user settles it.
 
-Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model says so and lists the topics not yet discussed. At the end, the model writes back what was settled, what was dropped, and what is still open. It asks with AskUserQuestion whether that account is correct. The model routes the user's next request as a new request, and the settled ideas are the input to requirements. These rules are in a skill because no hook has a record of the scope.
+The model asks every question in plain chat, and uses AskUserQuestion only for the confirmation at the end. With a chooser, an open question becomes a pick between the model's options. In a full turn, the model says which idea it favours only when the user asks. The model writes no file during a brainstorm, and no memory note. When the user stops with a big topic set aside, the model saves the account without asking, because a new session has no other record of it. The requirements skill reads that file.
+
+Only the user ends a brainstorm, and the model gives a design only when the user asks for one. When the user's last two answers add no new idea or constraint, the model lists the small topics that remain. At the end, the model writes back what was settled, what was dropped, and what is still open. It asks with AskUserQuestion whether that account is correct. The model routes the user's next request as a new request, and the settled ideas are the input to requirements. These rules are in a skill because no hook has a record of the scope.
 
 **domain-language.** Whenever a term is discussed, a class or function with domain meaning is added, or CONTEXT.md is edited. Adapted from Matt Pocock's domain-modeling skill. See [Domain language](#domain-language).
 
