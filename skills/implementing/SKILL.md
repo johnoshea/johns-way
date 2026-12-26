@@ -23,7 +23,7 @@ Commit each coherent piece as soon as it is green, with no trailers. When you re
 ## Every commit
 
 - The commit check hook runs the dependency cooldown and the project's check target. Fix a failing check. Never skip it.
-- If README.md, CLAUDE.md, or CONTEXT.md is out of date after a code change, update it in the same commit. Add a new domain term to CONTEXT.md in the commit where it is first used. See the domain-language skill.
+- If README.md, CLAUDE.md, CONTEXT.md, or an existing architecture document is out of date after a code change, update it in the same commit. Add a new domain term to CONTEXT.md in the commit where it is first used. See the domain-language and architecture-doc skills.
 - Commit straight to main. Put work too big for one releasable commit behind a feature flag, never on a long-lived branch.
 
 ## Resuming

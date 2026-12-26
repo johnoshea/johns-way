@@ -137,6 +137,7 @@ The commits are the progress record, so the spec is never edited to track progre
 | reviewing-own-work | After the last commit of medium or full work. The agent starts the reviewer agent and writes the reviewer's findings to a file for crit. It then notifies you and stops for your comments |
 | design-rules | When it designs an interface, or judges how complex a diff is |
 | domain-language | When it reads or edits the project's glossary in `CONTEXT.md` |
+| architecture-doc | When it reads or edits the project's architecture document, or changes modules, cross-module calls, external systems, or stored entities |
 | spike | To answer a feasibility question with throwaway code |
 | brainstorming | To explore and test ideas before any design exists. Each turn covers one topic, offers two or three different ideas, and ends with one open question. Big topics come first, and turns get shorter when your answers do. If you stop with a big topic undecided, the agent saves the account to `docs/brainstorms/`. You decide when the brainstorm ends |
 | issues | To file and read GitHub issues |

@@ -111,7 +111,7 @@ EOF
 
     PATH="$PWD/fake-bin:$PATH" bash checkout/bin/johns-way-install-antigravity
     out=$("$real_agy" plugin validate --strict checkout/.local/antigravity/johns-way)
-    assert_contains "$out" "skills 18"
+    assert_contains "$out" "skills 19"
     assert_contains "$out" "agents 1"
     assert_contains "$out" "rules 1"
     assert_contains "$out" "hooks 1"

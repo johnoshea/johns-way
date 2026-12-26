@@ -21,6 +21,9 @@ _Avoid_: ideation, discovery, exploration phase.
 **Spec**: the one file per full-scope feature, under `docs/specs/`, holding the design and its ordered task list.
 _Avoid_: plan, design doc, RFC.
 
+**Architecture document**: the optional file, at `docs/architecture.md` unless `CLAUDE.md` or `AGENTS.md` names another path, describing the project's current modules, external systems, and stored entities.
+_Avoid_: architecture spec, system design doc, living spec.
+
 **Task**: one numbered line under a spec's Tasks heading, completed by exactly one commit.
 _Avoid_: step, ticket, story.
 
@@ -45,7 +48,7 @@ _Avoid_: reminder, timer, nudge.
 **Gate**: a point where work stops and waits for the user: the crit round on a spec, the crit round on the review findings, and any question asked with AskUserQuestion. The gate hook blocks tool calls while a gate is open.
 _Avoid_: checkpoint, approval, sign-off.
 
-**Definition of done**: running the check target, pasting its real output, updating README.md, CLAUDE.md, and CONTEXT.md to match what the code now does, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
+**Definition of done**: running the check target, pasting its real output, updating README.md, CLAUDE.md, CONTEXT.md, and any architecture document to match what the code now does, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
 _Avoid_: done criteria, acceptance, DoD.
 
 **Reviewer**: the plugin's subagent that reviews a finished change with fresh context, against its spec and the design rules.
