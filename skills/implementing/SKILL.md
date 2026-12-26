@@ -24,6 +24,7 @@ Commit each coherent piece as soon as it is green, with no trailers. When you re
 
 - The commit check hook runs the dependency cooldown and the project's check target. Fix a failing check. Never skip it.
 - If README.md, CLAUDE.md, CONTEXT.md, or an existing architecture document is out of date after a code change, update it in the same commit. Add a new domain term to CONTEXT.md in the commit where it is first used. See the domain-language and architecture-doc skills.
+- When a change reverses or replaces a choice, boundary, or interface in a finished spec, update its Amendments section in the same commit. Judge against Approach and Alternatives considered, leaving Problem, Non-goals, and Tasks as historical build records. Give the date, what changed, and why. Find candidate specs from Spec trailers in `git log` on the touched files, falling back to `grep` in `docs/specs/`. Work that changes no spec decision adds no entry.
 - Commit straight to main. Put work too big for one releasable commit behind a feature flag, never on a long-lived branch.
 
 ## Resuming

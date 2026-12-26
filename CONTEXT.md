@@ -30,7 +30,7 @@ _Avoid_: step, ticket, story.
 **Trailer**: a Spec line and a Task line at the end of a commit message, for the spec and the task completed by the commit.
 _Avoid_: tag, footer, label.
 
-**Amendment**: a dated entry in a spec recording a change made during implementation and why.
+**Amendment**: a dated entry in a spec giving what changed and why, added during implementation or when later work changes its decisions.
 _Avoid_: revision, edit, changelog.
 
 **Check target**: the command a project runs to test and lint itself, found in its justfile or pyproject.toml.

@@ -122,7 +122,7 @@ For full-scope work, the agent writes a spec to `docs/specs/YYYY-MM-DD-<topic>.m
     Spec: docs/specs/2026-09-02-foo.md
     Task: 3
 
-The commits are the progress record, so the spec is never edited to track progress. At the start of every session, the SessionStart hook lists each spec that has unfinished tasks, the next task in each, and any uncommitted changes.
+The commits are the progress record, so the spec is never edited to track progress. When later work changes a finished spec's decisions or interfaces, the agent adds a dated entry to its Amendments section in the same commit. At the start of every session, the SessionStart hook lists each spec that has unfinished tasks, the next task in each, and any uncommitted changes.
 
 ### Skills
 

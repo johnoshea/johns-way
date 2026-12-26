@@ -33,4 +33,4 @@ A repository with more than one bounded context has a `CONTEXT-MAP.md` at the ro
 
 ## Decisions
 
-Decisions are recorded in the spec's Alternatives considered section. There are no ADRs.
+Decisions are recorded in the spec's Alternatives considered section. Later changes to choices, boundaries, or interfaces in Approach or Alternatives considered go in its Amendments section. There are no ADRs.
