@@ -42,13 +42,13 @@ _Avoid_: pre-commit, validation, gate.
 **Cooldown**: the rule that a dependency version is adopted only once it is 14 days old.
 _Avoid_: quarantine, embargo, waiting period.
 
-**Session check-in**: the one message per session, after a limit of working time, with the question of whether to upgrade medium work to full.
+**Session check-in**: the one message per session, after a limit of working time, asking whether medium implementation with multiple commits ahead should upgrade to full.
 _Avoid_: reminder, timer, nudge.
 
-**Gate**: a point where work stops and waits for the user: the crit round on a spec, the crit round on the review findings, and any question asked with AskUserQuestion. The gate hook blocks tool calls while a gate is open.
+**Gate**: a point where work stops for a user decision: the spec crit round, a crit round on three or more review decisions, or AskUserQuestion. The gate hook blocks tool calls while a crit gate is open.
 _Avoid_: checkpoint, approval, sign-off.
 
-**Definition of done**: running the check target, pasting its real output, updating README.md, CLAUDE.md, CONTEXT.md, any architecture document, and any finished spec whose decisions changed in the same commit, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
+**Definition of done**: running the check target, pasting its real output, reporting any review findings fixed or dismissed without stopping, updating README.md, CLAUDE.md, CONTEXT.md, any architecture document, and any finished spec whose decisions changed in the same commit, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
 _Avoid_: done criteria, acceptance, DoD.
 
 **Reviewer**: the plugin's subagent that reviews a finished change with fresh context, against its spec and the design rules.

@@ -30,6 +30,8 @@ test_after_the_limit_delivers_the_check_in_once() {
     first=$(check_in)
     assert_contains "$first" "Session check-in"
     assert_contains "$first" "AskUserQuestion"
+    assert_contains "$first" "multiple commits ahead"
+    assert_contains "$first" "During review, final checks"
     assert_eq "" "$(check_in)"
 }
 

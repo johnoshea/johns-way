@@ -113,7 +113,7 @@ The agent moves to a larger scope only after you confirm. It asks you in four ca
 - The change includes a second module's interface.
 - The change includes a persisted data shape.
 - The work includes a decision that is expensive to reverse.
-- The agent has worked for 60 minutes in the session, and medium work is in progress. The agent then asks whether to continue as medium or upgrade to full. A wait for you of more than five minutes is left out of the 60.
+- The agent has worked for 60 minutes in the session, and medium implementation still has multiple commits ahead. The agent then asks whether to continue as medium or upgrade to full. A wait for you of more than five minutes is left out of the 60.
 
 ### Specs and progress
 
@@ -130,11 +130,11 @@ The commits are the progress record, so the spec is never edited to track progre
 | --- | --- |
 | routing | In every session. The SessionStart hook loads it. It contains the scopes and the definition of done |
 | requirements | Before it designs medium or full work. The agent states the purpose, giving you the option to amend it. It then asks numbered questions in rounds, each with a recommended answer |
-| spec | For full work. The agent sketches two approaches, writes the spec, and lists challenges to its own draft. It then notifies you and stops for your review |
+| spec | For full work. The agent sketches two approaches, writes the spec, fixes self-check issues in the draft, and notifies you for review |
 | tdd | For every code change. It contains the Canon TDD loop and the deletion test that every test must pass |
-| implementing | While it works through a task list. It covers one commit per task, resuming in a later session, and amending a spec that proves wrong |
+| implementing | While it works through a task list. It covers one commit per task, resuming in a later session, and amending a spec when it proves wrong |
 | debugging | For any bug or failing test. The agent finds the cause before it writes a fix |
-| reviewing-own-work | After the last commit of medium or full work. The agent starts the reviewer agent and writes the reviewer's findings to a file for crit. It then notifies you and stops for your comments |
+| reviewing-own-work | After the last commit of medium or full work. The agent starts the reviewer, fixes agreed in-design findings, and stops only when a finding needs your decision (`AskUserQuestion` for 1–2, `crit` for 3+) |
 | design-rules | When it designs an interface, or judges how complex a diff is |
 | domain-language | When it reads or edits the project's glossary in `CONTEXT.md` |
 | architecture-doc | When it reads or edits the project's architecture document, or changes modules, cross-module calls, external systems, or stored entities |
@@ -154,7 +154,7 @@ The commits are the progress record, so the spec is never edited to track progre
 | --- | --- | --- |
 | session-start | SessionStart | Loads the routing skill. Reports unfinished specs and uncommitted changes. Records the session's start time |
 | commit-check | PreToolUse on Bash | Before each `git commit`, runs the dependency cooldown, then the project's check target. Blocks a commit that uses `--no-verify`. Blocks a commit message that has a semicolon or a sentence of more than 25 words |
-| check-in | PostToolUse, PreToolUse, PermissionRequest, UserPromptSubmit, Stop, StopFailure, Interrupt | Once per session, after the agent has worked for 60 minutes, tells the agent to ask you whether medium work should upgrade to full. Leaves out any wait for you of more than five minutes. Set `JOHNS_WAY_CHECKIN_MINUTES` to change the limit |
+| check-in | PostToolUse, PreToolUse, PermissionRequest, UserPromptSubmit, Stop, StopFailure, Interrupt | Once per session, after the agent has worked for 60 minutes, tells the agent to ask you whether medium implementation with multiple commits ahead should upgrade to full. Leaves out any wait for you of more than five minutes. Set `JOHNS_WAY_CHECKIN_MINUTES` to change the limit |
 | enforce-uv | PreToolUse on Bash | Blocks a command that calls python or pip directly, and tells the agent to use uv |
 | ask-dont-announce | Stop | Blocks a reply in which the agent announces its own decision and invites you to object. Tells the agent to ask you instead |
 | plain-reply | Stop | Blocks a reply that has a semicolon or a sentence of more than 25 words. Also blocks a reply of more than 250 words, unless its first heading is Summary. Tells the agent to rewrite the reply |

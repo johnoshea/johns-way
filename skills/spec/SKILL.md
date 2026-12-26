@@ -25,7 +25,7 @@ Before writing Approach, sketch two approaches that differ in where the interfac
 
 ## Pushback
 
-Before presenting the draft, read it as an adversary and list numbered challenges for the user to accept or reject:
+Before presenting the draft, read it as an adversary and check for:
 
 - Contradictions between sections.
 - Ambiguity an implementer would have to guess at.
@@ -33,7 +33,7 @@ Before presenting the draft, read it as an adversary and list numbered challenge
 - Feasibility against the actual code. Read the files changed by the approach.
 - Tasks that are more than one commit's worth, or whose tests are not stated.
 
-Revise per the user's rulings. A spec with unresolved challenges is not done.
+Fix contradictions, ambiguity, code mismatches, and oversized or untested tasks directly in the draft before committing it. Ask the user with AskUserQuestion only when pushback uncovers a genuine scope or product choice, and wait before opening the gate.
 
 ## Gate
 

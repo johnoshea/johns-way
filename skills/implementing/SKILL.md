@@ -18,7 +18,7 @@ Add two trailers to each task's commit. The SessionStart hook reads them to comp
 
 ## Medium scope: the chat design
 
-Commit each coherent piece as soon as it is green, with no trailers. When you receive the session check-in, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec, commit it by path as in the spec skill's Gate section, and continue at full scope.
+Commit each coherent piece as soon as it is green, with no trailers. On the session check-in, if multiple commits remain, stop and ask with AskUserQuestion whether to continue as medium or upgrade to full. If a medium task is interrupted before its last commit, in the next session, write the chat design into a spec, commit it by path as in the spec skill's Gate section, and continue at full scope.
 
 ## Every commit
 
@@ -33,7 +33,7 @@ The SessionStart hook prints any spec with unfinished tasks, its next task, and 
 
 ## When the spec is wrong
 
-During implementation, you may find that an approach, a task, or an assumption in the spec is wrong. Stop. State what is wrong and the proposed amendment, and ask with AskUserQuestion. On approval, add a dated entry to the spec's Amendments section giving what changed and why, commit that change on its own by path as in the spec skill's Gate section, and continue. Never change the spec silently.
+During implementation, you may find that part of the spec is wrong. When the fix changes Problem, Non-goals, an interface in Approach, or an expensive-to-reverse choice, stop and ask with AskUserQuestion. State what is wrong and the proposed amendment, and wait for approval. When only a task detail or code assumption is wrong, such as a helper name or task order, do not stop. In both cases, add a dated entry to Amendments giving what changed and why, commit it by path as in the spec skill's Gate section, and continue. Never change the spec silently.
 
 ## Finishing
 
