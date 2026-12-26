@@ -15,7 +15,7 @@ One file at `docs/specs/YYYY-MM-DD-<topic>.md`, one page unless the approach nee
 4. **Alternatives considered.** Rejected options and why. This is the decision record. There are no ADRs.
 5. **Open questions.** Carried from requirements. An open question stays open until the user closes it.
 6. **Tasks.** A numbered list in build order. Each task is one commit, with a one-line title and the tests added in that commit. A task line starts with its number and a period. The SessionStart hook counts those lines to report progress.
-7. **Amendments.** Empty at first. Dated entries, each with what changed and why, added during implementation or after completion. After completion, add an entry only when work reverses or replaces a choice, boundary, or interface in Approach or Alternatives considered. When a new spec supersedes a finished one, add a dated Superseded by entry here in the old spec. Leave Problem, Non-goals, and Tasks untouched.
+7. **Amendments.** Empty at first. Dated entries, each with what changed and why, added during implementation or after completion. After completion, add an entry only when work reverses or replaces a choice, boundary, or interface in Approach or Alternatives considered. When a new spec supersedes a finished one, add a dated `Superseded by docs/specs/<new>.md` entry in the commit that replaces it. Leave Problem, Non-goals, and Tasks untouched.
 
 Use the terms in CONTEXT.md. Add any new term used in the spec to CONTEXT.md in the same commit. See the domain-language skill.
 

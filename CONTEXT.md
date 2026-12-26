@@ -48,7 +48,7 @@ _Avoid_: reminder, timer, nudge.
 **Gate**: a point where work stops and waits for the user: the crit round on a spec, the crit round on the review findings, and any question asked with AskUserQuestion. The gate hook blocks tool calls while a gate is open.
 _Avoid_: checkpoint, approval, sign-off.
 
-**Definition of done**: running the check target, pasting its real output, updating README.md, CLAUDE.md, CONTEXT.md, and any architecture document to match what the code now does, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
+**Definition of done**: running the check target, pasting its real output, updating README.md, CLAUDE.md, CONTEXT.md, any architecture document, and any finished spec whose decisions changed in the same commit, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
 _Avoid_: done criteria, acceptance, DoD.
 
 **Reviewer**: the plugin's subagent that reviews a finished change with fresh context, against its spec and the design rules.
