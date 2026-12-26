@@ -75,6 +75,25 @@ Then start a new thread and trust the hooks again in `/hooks`. Codex asks for tr
     codex plugin remove johns-way@johns-way
     codex plugin marketplace remove johns-way
 
+### Antigravity
+
+Clone this repository and run the Antigravity installer:
+
+    just install-antigravity
+
+The installer stages a native Antigravity copy of the plugin under `.local/antigravity/johns-way/` and installs it with `agy plugin install`. It requires `agy`, `jq`, and `rsync`.
+
+The Antigravity copy leaves the core skills and hooks untouched, with a few host adaptations:
+
+- A hook shim translates Antigravity's camelCase protojson payloads to and from the shared scripts under `hooks/`.
+- `plain-reply.sh` is omitted, `commit-check.sh` skips the sentence-length and semicolon checks, and the staged `routing`, `pull-requests`, and `issues` skills omit calls to the `plainly` skill. If `plainly` is also installed globally under `~/.agents/skills/`, exclude it in `~/.gemini/config/skills.json` so Antigravity does not trigger it on its own.
+- `agents/reviewer.md` is staged with Antigravity tool names (`read_file`, `run_command`, `send_message`) so it registers as a native subagent.
+- Plugin rules in `rules/AGENTS.md` map `AskUserQuestion` to `ask_question` and locate `bin/` helper scripts relative to the plugin root.
+
+To uninstall:
+
+    agy plugin uninstall johns-way
+
 ## How it works
 
 ### Scope
@@ -146,11 +165,11 @@ In Claude Code, while the plugin is enabled, two commands are on the Bash PATH. 
 
 ## Developing
 
-Clone the repository, then install the checkout for Claude Code and Codex:
+Clone the repository, then install the checkout for Claude Code, Codex, and Antigravity:
 
     just install
 
-To install for one host only, run `just install-claude` or `just install-codex`.
+To install for one host only, run `just install-claude`, `just install-codex`, or `just install-antigravity`.
 
 ### Claude Code
 
@@ -190,6 +209,7 @@ skills/<name>/references/         reference material a review skill loads on dem
 hooks/hooks.json                  hook registrations
 hooks/*.sh                        hook scripts
 agents/reviewer.md                the review subagent
+antigravity/                      Antigravity hook shim, hooks.json, and plugin rules
 bin/                              helper commands, on the Bash PATH in Claude Code
 tests/                            test runner, helpers, and tests
 docs/design.md                    the design

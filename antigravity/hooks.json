@@ -1,0 +1,63 @@
+{
+  "johns-way": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh session-start.sh"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/antigravity-shim.sh enforce-uv.sh"
+          },
+          {
+            "type": "command",
+            "command": "./hooks/antigravity-shim.sh commit-check.sh",
+            "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/antigravity-shim.sh gate.sh"
+          },
+          {
+            "type": "command",
+            "command": "./hooks/antigravity-shim.sh check-in.sh"
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh gate.sh"
+      },
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh check-in.sh"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh ask-dont-announce.sh"
+      },
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh gate.sh"
+      },
+      {
+        "type": "command",
+        "command": "./hooks/antigravity-shim.sh check-in.sh"
+      }
+    ]
+  }
+}

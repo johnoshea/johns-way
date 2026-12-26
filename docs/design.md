@@ -305,6 +305,7 @@ skills/<name>/references/*.md reference material a review skill loads on demand
 hooks/hooks.json
 hooks/*.sh
 agents/<name>.md              subagent definitions, referenced as johns-way:<name>
+antigravity/                  Antigravity hook shim, hooks.json, and plugin rules
 bin/                          helper commands, on the Bash PATH in Claude Code
 tests/
 docs/
@@ -324,6 +325,17 @@ The repository also has a Codex manifest at `.codex-plugin/plugin.json` and a Co
 `just install` installs the checkout for both hosts. `just install-claude` and `just install-codex` each install it for one. The Codex installer copies the checkout to `.local/codex/plugins/johns-way` and adds a suffix to the version of the copy. It registers the `johns-way-local` marketplace through the CLI and reinstalls the plugin. The version in the tracked manifest stays a release version. A file deleted from the checkout is deleted from the copy at the next install. Enable only one of the public copy and the local copy.
 
 After installation, start a new Codex thread and trust the hook definitions. Codex asks for trust again whenever a file in the plugin changes, and runs no hook until the user gives it. The routing skill tells Codex which question tool to use and where the helper commands are. Under the reviewing-own-work skill, Codex starts a fresh general subagent with the reviewer instructions. When subagents are unavailable, the user runs the review in a separate thread. The install-pre-commit skill has the Codex policy `allow_implicit_invocation: false`, so Codex runs it only when the user asks.
+
+### Antigravity packaging
+
+Antigravity uses a native plugin layout with `plugin.json` and `hooks.json` at the plugin root, camelCase protojson hook payloads, and `PLUGIN_ROOT` and `PLUGIN_DATA` environment variables. To keep the core skills and hook scripts untouched, `bin/johns-way-install-antigravity` (`just install-antigravity`) stages a generated copy of the plugin under `.local/antigravity/johns-way/` and installs it with `agy plugin install`.
+
+The staged bundle adapts four things for Antigravity:
+
+- **Hook translation.** `antigravity/hook-shim.sh` is staged as `hooks/antigravity-shim.sh` and wired from the root `hooks.json`. It maps Antigravity's camelCase payloads (`conversationId`, `run_command`, `ask_question`, `continuationActive`, `transcriptPath`) to the Claude Code and Codex schema, sets `CLAUDE_PLUGIN_DATA` from `PLUGIN_DATA`, and translates exit code 2 and `block` or `additionalContext` responses back into Antigravity protojson (`deny`, `continue`, and `injectSteps`). On `Stop`, the shim prefers `transcript_full.jsonl` over the compact `transcript.jsonl` to read the last assistant reply. On `PreInvocation`, `invocationNum == 0` replaces `UserPromptSubmit` for the gate and wait clock, and `invocationNum > 0` runs the check-in clock so its reminder can be injected via `injectSteps`.
+- **No `plainly` or sentence-length enforcement.** The staged copy drops `plain-reply.sh`, replaces `hooks/long-sentences.sh` with a no-op so `commit-check.sh` skips the 25-word and semicolon checks while keeping `--no-verify` and `check.sh`, and strips the `plainly` and commit-sentence lines from the staged `routing`, `pull-requests`, and `issues` skills.
+- **Reviewer subagent.** The staging script converts the `tools` field in the staged `agents/reviewer.md` to a YAML list of Antigravity tools (`[read_file, run_command, send_message]`), so Antigravity registers `reviewer` natively.
+- **Host rules.** `antigravity/AGENTS.md` is staged as `rules/AGENTS.md` to map `AskUserQuestion` to `ask_question`, point `reviewing-own-work` at the bundled `reviewer` subagent, locate `bin/` commands relative to the plugin root, and keep `plainly` off.
 
 ## Build order
 

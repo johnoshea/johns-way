@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Stage a native Antigravity copy of johns-way without editing core plugin files.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+for tool in agy jq rsync; do
+    command -v "$tool" >/dev/null || { echo "Required command missing: $tool" >&2; exit 1; }
+done
+
+plugin="$root/.local/antigravity/johns-way"
+rm -rf "$plugin"
+mkdir -p "$plugin/rules"
+
+for dir in skills hooks agents bin; do
+    if [ -d "$root/$dir" ]; then
+        rsync -ac --delete "$root/$dir/" "$plugin/$dir/"
+    fi
+done
+
+jq '{name, description, version, author, repository, license}' \
+    "$root/.claude-plugin/plugin.json" > "$plugin/plugin.json"
+cp "$root/antigravity/hooks.json" "$plugin/hooks.json"
+cp "$root/antigravity/AGENTS.md" "$plugin/rules/AGENTS.md"
+cp "$root/antigravity/hook-shim.sh" "$plugin/hooks/antigravity-shim.sh"
+chmod +x "$plugin/hooks/antigravity-shim.sh"
+
+# Remove Claude/Codex-only hook config and the plain-reply Stop hook.
+rm -f "$plugin/hooks/hooks.json" "$plugin/hooks/plain-reply.sh"
+
+# Replace long-sentences.sh with a no-op so commit-check.sh skips sentence-length
+# and semicolon checks without editing the core hook script.
+cat > "$plugin/hooks/long-sentences.sh" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "$plugin/hooks/long-sentences.sh"
+
+replace_text() {
+    local file=$1 old=$2 new=$3 tmp
+    [ -f "$file" ] || return 0
+    tmp=$(mktemp)
+    OLD="$old" NEW="$new" awk '{
+        old = ENVIRON["OLD"]
+        new = ENVIRON["NEW"]
+        while ((idx = index($0, old)) > 0) {
+            $0 = substr($0, 1, idx - 1) new substr($0, idx + length(old))
+        }
+        print
+    }' "$file" > "$tmp"
+    mv "$tmp" "$file"
+}
+
+replace_text "$plugin/skills/routing/SKILL.md" \
+    " Run the plainly skill on the message before committing. The commit check blocks a sentence over 25 words or a semicolon." \
+    ""
+# shellcheck disable=SC2016 # markdown backticks are literal
+replace_text "$plugin/skills/pull-requests/SKILL.md" \
+    'Run the plainly skill on the description. Then `gh pr create`' \
+    'Run `gh pr create`'
+# shellcheck disable=SC2016 # markdown backticks are literal
+replace_text "$plugin/skills/issues/SKILL.md" \
+    ' Run the plainly skill on the title and body before `gh issue create`.' \
+    ""
+replace_text "$plugin/skills/issues/SKILL.md" \
+    " Run the plainly skill on the comment before posting it." \
+    ""
+replace_text "$plugin/agents/reviewer.md" \
+    "tools: Read, Grep, Glob, Bash, Skill" \
+    "tools: [read_file, run_command, send_message]"
+
+agy plugin install "$plugin"

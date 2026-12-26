@@ -1,7 +1,7 @@
 check: lint test
 
-# Install the checkout for both hosts; rerun after edits for Codex.
-install: install-claude install-codex
+# Install the checkout for all hosts; rerun after edits for Codex and Antigravity.
+install: install-claude install-codex install-antigravity
 
 install-claude:
     mkdir -p ~/.claude/skills
@@ -10,9 +10,12 @@ install-claude:
 install-codex:
     bin/johns-way-install-codex
 
+install-antigravity:
+    bin/johns-way-install-antigravity
+
 test:
     tests/run.sh
 
 lint:
-    shellcheck hooks/*.sh tests/*.sh bin/*
+    shellcheck hooks/*.sh antigravity/*.sh tests/*.sh bin/*
     claude plugin validate .

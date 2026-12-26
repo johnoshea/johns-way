@@ -60,7 +60,7 @@ _Avoid_: removal check, ablation.
 **Vacuous test**: a test that would pass with any plausible defect in the code under test, or that fails only on a defect another test already catches.
 _Avoid_: trivial test, redundant test, weak test, useless test.
 
-**Local install**: the development checkout linked into Claude Code and copied into a generated Codex marketplace, refreshed with `just install`.
+**Local install**: the development checkout linked into Claude Code, copied into a generated Codex marketplace, and staged for Antigravity, refreshed with `just install`.
 _Avoid_: deployment, release.
 
 ## Relationships
