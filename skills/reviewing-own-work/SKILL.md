@@ -25,7 +25,7 @@ Sort every finding into one of three buckets, and never drop a finding silently:
 
 - **Fix without stopping.** You agree, the fix stays inside the approved design and interfaces, and there is one clear fix. Make all such fixes, run the check target, and commit without a `Task:` trailer. Do not dispatch a second review.
 - **Dismiss without stopping.** The reviewer misread the code, and you can prove it with a file and line or an existing test. Keep the finding for the final report with that proof.
-- **Needs the user.** Any of these holds: the fix changes the approved design, an external interface, or scope. Several valid fixes exist and the trade-off matters. The finding shows the design itself is wrong. Or you disagree with the reviewer on a judgment call, such as module depth or whether an abstraction earns its keep.
+- **Needs the user.** Any of these holds: the fix changes the approved design, an interface, or scope. Several valid fixes exist and the trade-off matters. The finding shows the design itself is wrong. Or you disagree with the reviewer on a judgment call, such as module depth or whether an abstraction earns its keep.
 
 When no finding needs the user, run the definition of done from routing and finish. In the final report, name each fixed finding in one line, and list any dismissed false positive with its file-and-line or test proof.
 
