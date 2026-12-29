@@ -106,3 +106,15 @@ test_runs_from_a_subdirectory_of_the_repo() {
     cd sub || return 1
     assert_contains "$(status)" "Spec docs/specs/a.md: 0 of 3 tasks done."
 }
+
+test_task_trailer_separated_from_trailing_paragraph_still_counts() {
+    make_repo
+    make_spec a.md
+    git commit -q --allow-empty -m "Do task 1
+
+Spec: docs/specs/a.md
+Task: 1
+
+Co-Authored-By: Helper <helper@example.com>"
+    assert_eq "Spec docs/specs/a.md: 1 of 3 tasks done. Next: 2. Second task. Tests: two." "$(status)"
+}

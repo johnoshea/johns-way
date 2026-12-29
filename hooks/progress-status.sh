@@ -13,11 +13,14 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 cd "$(git rev-parse --show-toplevel)"
 
 # Task numbers already committed for the spec at $1, one per line.
+# Reads Task lines from the commit body rather than %(trailers), because a
+# blank line before another trailer such as Co-Authored-By moves Spec and Task
+# out of Git's final trailer paragraph.
 done_tasks() {
     git rev-parse --verify HEAD >/dev/null 2>&1 || return 0
     local pattern="^Spec: ${1//./\\.}\$"
-    git log --format='%(trailers:key=Task,valueonly)' --grep="$pattern" \
-        | grep -E '^[0-9]+$' | sort -un || true
+    git log --format='%B' --grep="$pattern" \
+        | sed -n 's/^Task:[[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' | sort -un || true
 }
 
 for spec in docs/specs/*.md; do
