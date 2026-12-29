@@ -11,7 +11,7 @@ description: Creating, writing, triaging, and updating GitHub Issues via the gh 
 - Titles: `[TODO: convention, e.g. imperative summary ≤ 60 chars]`
 
 ## Writing
-- Bugs: context, expected vs actual, minimal repro steps.
-- Features: context + **acceptance criteria written as a test list** — this feeds canon-tdd step 1 directly.
+- Bugs: context, expected versus actual behaviour, and minimal reproduction steps.
+- Features: context plus **acceptance criteria written as a test list** (feeding directly into `canon-tdd` step 1).
 - One issue per concern; split rather than bundle.
-- `[TODO: your policy on when to file an issue vs just fix it]`
+- `[TODO: your policy on when to file an issue vs fix it directly]`

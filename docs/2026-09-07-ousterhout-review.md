@@ -1,12 +1,12 @@
-# Three ideas from A Philosophy of Software Design, and where johns-way holds them
+# Three ideas from *A Philosophy of Software Design*, and where johns-way holds them
 
-The plugin meets design ideas in two places. The periodic review, `skills/review-architecture/`, runs on request once or twice in a project's life and carries a playbook and worked examples. The everyday flow runs on every task: the design-rules skill, applied by the spec's Approach section, by the refactor step of TDD, and by the reviewer's second lens.
+The plugin encounters design ideas in two places. The periodic review (`skills/review-architecture/`) runs on request once or twice in a project's life and carries a playbook and worked examples. The everyday workflow runs on every task: the `design-rules` skill, applied in a spec's Approach section, in the refactor step of TDD, and in the reviewer's second lens.
 
-The same pattern holds for all three ideas. The periodic review has each one in full. The everyday flow has each one in a single line, or not at all. Each proposal below moves one sentence of the principle into the everyday skill at the moment the decision is actually made: the test list, the spec's Approach, the refactor step.
+The same pattern holds for all three ideas. The periodic review covers each one in full, while the everyday workflow covers each in a single line or not at all. Each proposal below moves one sentence of the principle into the everyday skill at the point where the decision is made: the test list, the spec's Approach, or the refactor step.
 
-None of the ideas can live in a hook. Each is a judgment about whether a case is legitimately normal, whether an interface is simpler than what it hides, or whether a second design is worth having. Hooks hold mechanical rules, so these go in skills.
+None of these ideas can live in a hook. Each requires judgment about whether a case is legitimately normal, whether an interface is simpler than what it hides, or whether a second design is worth exploring. Hooks enforce mechanical rules, so these belong in skills.
 
-Line budget after every proposal below, against the limits in CLAUDE.md:
+Line budget after every proposal below, against the limits in `CLAUDE.md`:
 
 | File | Now | After | Limit |
 | --- | --- | --- | --- |
@@ -36,11 +36,11 @@ Periodic review:
 
 ### Assessment
 
-The periodic review covers this idea fully. The everyday rule has two weaknesses.
+The periodic review covers this idea thoroughly. The everyday rule has two weaknesses.
 
-It fires late. The bullet asks the question at the moment a try/except is about to be written. By then the contract exists and the first callers may exist. Ousterhout's point is that errors are defined into existence by the contract, so the question belongs where the contract is decided: the test list and the spec's Approach.
+It fires too late. The bullet asks the question right before a `try/except` is written, by which point the contract and its first callers may already exist. Ousterhout's point is that errors are defined into existence by the contract, so the question belongs where the contract is shaped: the test list and the spec's Approach.
 
-It carries no guard. The playbook calls this the principle most dangerous to misapply. The reviewer agent loads design-rules and never loads the playbook, so it applies the rule without the warning.
+It lacks a safeguard. The playbook calls this the most dangerous principle to misapply, yet the reviewer loads `design-rules` without loading the playbook, so it applies the rule without the warning.
 
 ### What we might change
 
@@ -78,11 +78,11 @@ Periodic review:
 
 ### Assessment
 
-The everyday rule has the concept without the word and without the test. "Earns its keep" reads as "is it worth having", and a shallow module with a good name passes that. The test is a ratio: what a caller must know against what the module hides. Naming the ratio makes it checkable.
+The everyday rule has the concept without naming it or giving a clear test. "Earns its keep" sounds like "is it worth having", which a shallow module with a good name easily passes. The real test is a ratio: how much a caller must know compared with how much the module hides. Naming that ratio makes it checkable.
 
-Depth is judged too late. The spec names components and says which are core and which are shell, but never states what a caller gives each one and gets back. "No code in it" has been read as no interfaces. So the first place a component's interface appears is the code, and the reviewer judges it after the fact. Depth is a property of the interface, and the interface can be written as one sentence in a spec.
+Depth is also judged too late. The spec names components and separates core from shell, but never states what callers pass in and get back. "No code in it" has been read as "no interfaces", so interfaces appear only once code is written and the reviewer judges them after the fact. Depth is a property of the interface, and an interface can be stated in a single sentence in a spec.
 
-The everyday rules have nothing on pulling complexity downward. That is the practice that produces depth: when the choice is a simpler interface or a simpler implementation, the interface wins.
+Finally, the everyday rules say nothing about pulling complexity downward — the practice that actually produces deep modules: when choosing between a simpler interface and a simpler implementation, the simpler interface wins.
 
 ### What we might change
 
@@ -122,9 +122,9 @@ Everyday flow:
 
 ### Assessment
 
-This is the least covered of the three. Every everyday mention is a record of alternatives, written after the choice. Nothing makes a second design exist. Alternatives considered can honestly be empty when the first design was the only one thought of, and for a model that is the usual case: it commits to its first plan. The medium rule "if the design involves a choice" presumes a choice is already on the table.
+This is the least covered of the three. Every everyday mention records alternatives only after the choice is made; nothing forces a second design to exist. Alternatives considered can honestly stay empty when only one design was ever thought of — and models usually commit to their first plan. The medium rule ("if the design involves a choice") assumes a choice is already on the table.
 
-Ousterhout's claim is that the second design is worth sketching even when the first looks fine, because comparing two exposes the weaknesses of each, and the comparison is on interfaces rather than implementations. The spec's pushback pass is a different thing. It reads one design as an adversary and never proposes another.
+Ousterhout's claim is that sketching a second design pays off even when the first looks fine, because comparing two interfaces exposes weaknesses in each. The spec's pushback pass does something different: it critiques a single design rather than proposing another.
 
 ### What we might change
 
@@ -149,4 +149,4 @@ Settled at review.
 
 ## Consequences for the docs
 
-Any of these is a behaviour change, so it also updates the Design rules and Skills sections of `docs/design.md` and the matching row of the README's skills table in the same commit.
+Any of these changes alters plugin behaviour, so it must also update the Design rules and Skills sections of `docs/design.md` and the matching row in `README.md`'s skills table in the same commit.

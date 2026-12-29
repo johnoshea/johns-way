@@ -1,6 +1,6 @@
 # Security review playbook
 
-A detection catalogue. Start from a symptom you can see in the code. Each entry gives what an attacker gains, the principle behind the fix, the fix, and the overcorrection to avoid. Entries are ordered by leverage, matching the priority list in SKILL.md. Each names its CWE ids and, where one applies, its OWASP category, so a finding can cite them. Jump to the flag you are looking at.
+A detection catalogue. Start from a symptom you can see in the code. Each entry explains what an attacker gains, the principle behind the fix, the fix itself, and the overcorrection to avoid. Entries are ordered by leverage, matching the priority list in `SKILL.md`. Each names its CWE IDs and, where applicable, its OWASP category so findings can cite them. Jump to the flag you are looking at.
 
 ## Python calibration
 
@@ -41,7 +41,7 @@ A detection catalogue. Start from a symptom you can see in the code. Each entry 
 
 CWE-862, CWE-863, CWE-284, CWE-639, CWE-269. OWASP: Broken Access Control.
 
-**Symptom.** A handler or function acts on a resource without checking that the caller may. Checks present in some handlers and absent in others. An object id taken from the request and used directly, so any authenticated user can read or change any object. Authorisation enforced in the UI or the client only. A role or tenant id read from a client-supplied claim, header, or field. Admin functions distinguished only by an obscure URL.
+**Symptom.** A handler or function acts on a resource without checking that the caller has permission. Checks exist in some handlers and are missing in others. An object ID is taken from the request and used directly, letting any authenticated user read or change any object. Authorisation is enforced only in the UI or client. A role or tenant ID is read from a client-supplied claim, header, or field. Admin functions are hidden only behind an obscure URL.
 
 **Gain.** Elevation of privilege, then disclosure or tampering of whatever the missing check guarded. This is the top category in the OWASP Top 10 and appears in nearly every application tested.
 
@@ -65,7 +65,7 @@ CWE-306, CWE-287. OWASP: Authentication Failures.
 
 **Fix.** The framework's authentication, applied to every route by default with explicit opt-out for public ones. `secrets` for every token, `hmac.compare_digest` for every comparison, argon2, bcrypt, or scrypt for passwords. Tokens single-use and short-lived. Sessions invalidated on password change.
 
-**Overcorrection.** Homemade authentication to do it properly. The framework's has been attacked more than yours ever will be.
+**Overcorrection.** Writing homemade authentication "to do it properly". The framework's implementation has been battle-tested far more than yours ever will be.
 
 Related: missing authorisation, predictability, cryptography.
 
@@ -143,7 +143,7 @@ CWE-918. OWASP: Broken Access Control.
 
 **Principle.** Allowlists over blocklists. Least privilege for the process's network access.
 
-**Fix.** An allowlist of schemes and hosts when the set is known. When it is open, resolve the host, reject private, loopback, link-local, and metadata ranges, connect to the resolved address, and refuse redirects to a host that fails the same check. Block the metadata endpoint at the network level as well.
+**Fix.** Use an allowlist of schemes and hosts when the allowed set is known. When arbitrary URLs must be supported, resolve the host, reject private, loopback, link-local, and metadata IP ranges, connect directly to the resolved address, and refuse redirects to hosts that fail the same check. Block the metadata endpoint at the network level as well.
 
 **Overcorrection.** A blocklist of strings such as `localhost`. Encodings, IPv6, and DNS rebinding get past it.
 
@@ -209,7 +209,7 @@ CWE-327, CWE-330, CWE-338. OWASP: Cryptographic Failures.
 
 **Fix.** The `cryptography` package's high-level recipes: Fernet, or AES-GCM with a fresh nonce per message. `secrets` for every random value. argon2 or bcrypt for passwords. TLS verified. Keys from a secret manager, one per environment, rotated.
 
-**Overcorrection.** Bluffing about a protocol or a primitive. When the review cannot verify a construction, say what would need checking rather than passing or failing it.
+**Overcorrection.** Guessing about a protocol or cryptographic primitive. When the review cannot verify a construction, state what needs specialist verification rather than passing or failing it.
 
 Related: predictability, secrets exposure.
 
@@ -239,7 +239,7 @@ CWE-755, CWE-636. OWASP: Mishandling of Exceptional Conditions.
 
 **Principle.** Fail securely: an error leaves the system in a secure state. Fail-safe defaults.
 
-**Fix.** A security check that cannot complete denies. The check's failure is the caller's failure: raise, never return a value the caller can misread. Transactions or atomic writes so a failure leaves nothing half done. Cleanup in `finally` or a context manager. Tests for the error paths.
+**Fix.** A security check that cannot complete must deny access. Make the check's failure the caller's failure: raise an exception rather than returning a value the caller could misread. Use transactions or atomic writes so failures leave nothing half done. Put cleanup in `finally` blocks or context managers, and test the error paths.
 
 **Overcorrection.** Treating every broad `except` as a finding. The finding is a broad `except` around a check that matters.
 
@@ -257,7 +257,7 @@ CWE-770, CWE-400, CWE-1333.
 
 **Fix.** Limits at the boundary: body size, item count, nesting depth, page size. Timeouts on every outbound call. Streaming instead of reading whole. Simple regular expressions. Cheap checks before expensive work. Rate limits per principal.
 
-**Overcorrection.** Limits so tight they become an availability bug. Set them from real usage plus margin, and make them configuration.
+**Overcorrection.** Limits so tight they cause availability failures. Base them on real usage with a safety margin, and make them configurable.
 
 Related: fail open, input validation.
 
@@ -319,7 +319,7 @@ CWE-778. OWASP: Security Logging and Alerting Failures.
 
 **Principle.** Auditing, the third term of the Gold Standard: a reliable record of actions by principals for inspection.
 
-**Fix.** One audit call at the point of every security-relevant action, recording who, what, which object, when, and the result, to a store the actor cannot alter. Redaction by construction, so the audit trail is not itself a leak.
+**Fix.** Log an audit event at every security-relevant action, recording who, what, which object, when, and the outcome, to a store the actor cannot alter. Redact secrets by construction so the audit trail cannot become a leak itself.
 
 **Overcorrection.** Logging everything at debug level and calling it audit. Audit is a small set of events, complete and tamper-resistant.
 

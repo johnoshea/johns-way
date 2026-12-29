@@ -5,7 +5,7 @@ description: Building and keeping the project's vocabulary in CONTEXT.md. Consul
 
 # Domain language
 
-`CONTEXT.md` at the repository root is the glossary and only the glossary. Where it conflicts with a README or a comment, CONTEXT.md is correct, because READMEs and comments go out of date. It contains no implementation details, no decisions, and no status.
+`CONTEXT.md` at the repository root is the glossary and nothing else. Where it conflicts with a README or a code comment, `CONTEXT.md` wins, because READMEs and comments drift out of date. Keep implementation details, decisions, and project status out of it.
 
 Adapted from Matt Pocock's domain-modeling skill.
 
@@ -16,21 +16,21 @@ One entry per term:
     **Order**: a customer's request to buy, from checkout until fulfilled or cancelled.
     _Avoid_: purchase, transaction, basket.
 
-After the entries, you may add a Relationships section, one line each, with a state verb such as has, is, or contains: "An **Order** has many **Line items**."
+After the entries, you may add a Relationships section with one line per relationship using a state verb such as *has*, *is*, or *contains* (for example, "An **Order** has many **Line items**.").
 
 ## When
 
-- Create the file when there is a first term to record, never before.
-- Add each new class, enum value, function, or field with domain meaning to CONTEXT.md in the same commit as the code.
-- During requirements and spec writing, check the user's terms against the file. Raise a conflict at once: "In CONTEXT.md, cancellation is X, but you seem to mean Y. Which is it?"
-- For a vague or overloaded term, propose a precise one: "Account: do you mean the Customer or the User?"
-- When the user states how something works, check the code for the same behaviour, and report any contradiction.
-- When you catch yourself coining a name for something, write out what the thing is instead. If the concept needs a name, add the name to CONTEXT.md first.
+- Create `CONTEXT.md` only when you have a first term to record, never earlier.
+- Add each new class, enum value, function, or field with domain meaning to `CONTEXT.md` in the same commit as the code.
+- During requirements and spec writing, check the user's terms against the glossary and raise conflicts immediately ("In `CONTEXT.md`, cancellation means X, but you seem to mean Y. Which is it?").
+- For a vague or overloaded term, propose a precise one ("Account: do you mean Customer or User?").
+- When the user describes how something works, check the code for the same behaviour and report any contradiction.
+- If you catch yourself inventing a new term, describe the thing plainly instead. If the concept truly needs a name, add it to `CONTEXT.md` first.
 
 ## Multiple contexts
 
-A repository with more than one bounded context has a `CONTEXT-MAP.md` at the root with a list of them, and a `CONTEXT.md` in each context's directory. Create the map when you add the second context.
+A repository with more than one bounded context has a `CONTEXT-MAP.md` at the root listing them, and a `CONTEXT.md` in each context's directory. Create the map when you add the second context.
 
 ## Decisions
 
-Decisions are recorded in the spec's Alternatives considered section. Later changes to choices, boundaries, or interfaces in Approach or Alternatives considered go in its Amendments section. There are no ADRs.
+Record design decisions in the spec's Alternatives considered section, and later changes to choices, boundaries, or interfaces in Approach or Alternatives considered in its Amendments section. Do not create separate architecture decision records (ADRs).

@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "johns-way",
-  "description": "One way of working for Claude Code: requests sized before work starts, tests before code, a spec before large work, git as the progress record, and hooks that enforce the mechanical rules.",
+  "description": "An opinionated workflow for Claude Code: requests sized before work starts, tests before code, a spec before large work, git as the progress record, and hooks that enforce mechanical rules.",
   "owner": {
     "name": "John O'Shea"
   },

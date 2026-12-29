@@ -5,19 +5,19 @@ description: Systematic debugging method. Consult when investigating any bug, fa
 
 # Debugging
 
-No fix proposals until the cause is understood.
+Do not propose a fix until you understand the cause.
 
-1. **Read the actual error** — full message, complete stack trace, line numbers — before theorising.
-2. **Reproduce reliably.** If you can't trigger it on demand, gather more data; don't guess.
-3. **Check what changed.** `git diff`/`git log`, new dependencies, config — a recent change is the most likely cause.
-4. **Locate before investigating** (multi-component paths — e.g. CI → build → deploy, API → service → DB): log what enters and exits each boundary, run once, identify the failing layer. Then investigate only that layer.
-5. **Compare against working code.** Find the nearest similar thing that works and list every difference, however small — don't assume "that can't matter".
-6. **One hypothesis at a time**: "I think X because Y", stated before touching code. Test it with the smallest possible change. Wrong? Revert fully and re-hypothesise — never stack fixes.
-7. **Formalise the repro as a failing test** (canon-tdd), then fix at the cause, minimally.
-8. **You're not done until you can say why** the bug happened — a passing test with an unexplained cause is a symptom fix.
+1. **Read the actual error** — the full message, complete stack trace, and line numbers — before forming a theory.
+2. **Reproduce reliably.** If you cannot trigger it on demand, gather more data instead of guessing.
+3. **Check what changed.** Inspect `git diff`, `git log`, new dependencies, and config — a recent change is the most likely cause.
+4. **Locate before investigating.** Along multi-component paths (e.g., CI → build → deploy, API → service → DB), log what enters and exits each boundary, run once to identify the failing layer, and investigate only that layer.
+5. **Compare against working code.** Find the nearest similar thing that works and list every difference, however small — never assume "that cannot matter".
+6. **Test one hypothesis at a time:** state "I think X because Y" before touching code, and test with the smallest possible change. If wrong, revert completely and form a new hypothesis — never stack fixes.
+7. **Turn the reproduction into a failing test** (`canon-tdd`), then fix the root cause minimally.
+8. **Explain why it happened.** A passing test with an unexplained cause is only a symptom fix, not done.
 
-**Three-strikes rule:** three failed fix attempts means this probably isn't a bug — it's a design problem. Stop and discuss the architecture with the user before attempting a fourth.
+**Three-strikes rule:** three failed fix attempts usually signal a design problem rather than a simple bug. Stop and discuss the architecture with the user before attempting a fourth.
 
-**Genuinely no root cause?** (truly environmental, timing-dependent, external): state what was investigated, handle it explicitly — retry, timeout, clear error — and add logging for next time. But treat "no root cause" as a claim requiring evidence; it usually means incomplete investigation.
+**Genuinely no root cause?** For truly environmental, timing-dependent, or external issues: state what you investigated, handle the failure explicitly (retry, timeout, or clear error), and add logging for next time. Treat "no root cause" as a claim requiring evidence, since it usually means the investigation is incomplete.
 
-Escape hatch: obvious one-line fixes still get the failing test first; skip the rest of the ritual.
+Escape hatch: even for an obvious one-line fix, write the failing test first; you may skip the rest of this process.

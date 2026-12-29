@@ -13,8 +13,8 @@ lookup=${JOHNS_WAY_RELEASE_DATE:-$script_dir/release-date.sh}
 threshold=$(date -u -v-${cooldown_days}d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
     || date -u -d "$cooldown_days days ago" +%Y-%m-%dT%H:%M:%SZ)
 
-# Captured first so that a failure to enumerate fails the check rather than
-# leaving the loop nothing to read.
+# Captured first so that a failure to enumerate dependencies fails the check
+# rather than leaving the loop with nothing to read.
 changed=$("$script_dir/changed-dependencies.sh" "${1:-.}")
 
 violations=""

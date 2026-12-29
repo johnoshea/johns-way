@@ -5,20 +5,20 @@ description: Answering a feasibility question with throwaway code. Consult when 
 
 # Spike
 
-A spike is for answering a question. Never merge its code.
+A spike answers a feasibility question. Never merge its code.
 
 ## Before starting
 
-State in chat, in three lines: the question, the turn budget, and what evidence would answer it.
+State in chat, in three lines: the question, the turn budget, and what evidence will answer it.
 
 ## During
 
-Work on a throwaway branch, `git switch -c spike/<topic>`, or a worktree. No tests, no review, no design rules. Find out as cheaply as correctness allows. Commit on the branch as often as is useful. You delete the whole branch at the end.
+Work on a throwaway branch (`git switch -c spike/<topic>`) or a worktree, with no tests, no review, and no design rules. Find the answer as cheaply as correctness allows, committing on the branch as often as is useful. You will delete the entire branch at the end.
 
 ## Ending
 
-End with a written answer of one paragraph in chat: what was tried, what was found, and the recommendation. If a spec exists, run `git switch main`, add the answer to its Alternatives considered or Open questions section, and commit the spec by path as in the spec skill's Gate section.
+Finish with a one-paragraph written answer in chat covering what you tried, what you found, and your recommendation. If a spec exists, run `git switch main`, add the answer to its Alternatives considered or Open questions section, and commit the spec by path (as in the `spec` skill's Gate section).
 
-Then delete the branch: `git switch main` and `git branch -D spike/<topic>`. Start real implementation from main, test-first, as a new request through routing. You may read the spike before you delete it. Never merge or cherry-pick it.
+Then delete the branch: `git switch main` and `git branch -D spike/<topic>`. Start any real implementation from `main`, test-first, as a new request through `routing`. You may read the spike before deleting it, but never merge or cherry-pick it.
 
-If the budget is used up without an answer, report a failed spike, with what was learned. That is a result too.
+If the budget runs out without an answer, report the spike as failed along with what you learned — that is still a useful result.

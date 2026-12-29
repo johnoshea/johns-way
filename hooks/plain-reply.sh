@@ -27,7 +27,7 @@ reason=""
 
 long=$(printf '%s\n' "$last" | "$script_dir/long-sentences.sh")
 if [ -n "$long" ]; then
-    reason="Your last message has a sentence over 25 words or a semicolon. One idea per sentence, about 20 words, for a reader who was not in the session. Rewrite these sentences, keep everything else, and finish:
+    reason="Your last message has a sentence over 25 words or a semicolon. Aim for one idea per sentence (about 20 words) for a reader who was not in the session. Rewrite these sentences, keep everything else, and finish:
 
 $long"
 fi
@@ -46,7 +46,7 @@ if [ -n "$words" ]; then
     [ -n "$reason" ] && reason+="
 
 "
-    reason+="Your last message has $words words and its first heading is not Summary. Over 250 words, the reader must learn what to do before reading the detail. Open with a Summary heading and a few short sentences: what happened and what the reader should do. If anything is at risk, say so. Then cut the detail nobody asked for."
+    reason+="Your last message has $words words and its first heading is not Summary. For replies over 250 words, tell the reader what to do before giving the details. Open with a Summary heading and a few short sentences covering what happened and what the reader should do. If anything is at risk, say so. Then cut any details nobody asked for."
 fi
 
 [ -z "$reason" ] && exit 0

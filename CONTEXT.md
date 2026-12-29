@@ -15,10 +15,10 @@ _Avoid_: de-escalate, demote.
 **Purpose**: the outcome the user is after, who it is for, and how the user will tell it worked.
 _Avoid_: intent, goal, motivation.
 
-**Brainstorm**: a conversation of many turns that widens the set of ideas and tests them before any design, ended only by the user.
+**Brainstorm**: a multi-turn conversation that widens and tests ideas before any design begins, ended only by the user.
 _Avoid_: ideation, discovery, exploration phase.
 
-**Spec**: the one file per full-scope feature, under `docs/specs/`, holding the design and its ordered task list.
+**Spec**: the single file per full-scope feature, under `docs/specs/`, holding the design and its ordered task list.
 _Avoid_: plan, design doc, RFC.
 
 **Architecture document**: the optional file, at `docs/architecture.md` unless `CLAUDE.md` or `AGENTS.md` names another path, describing the project's current modules, external systems, and stored entities.
@@ -36,25 +36,25 @@ _Avoid_: revision, edit, changelog.
 **Check target**: the command a project runs to test and lint itself, found in its justfile or pyproject.toml.
 _Avoid_: check command, check recipe, test suite.
 
-**Check**: what every commit must pass, the dependency cooldown and then the check target.
+**Check**: what every commit must pass: the dependency cooldown followed by the check target.
 _Avoid_: pre-commit, validation, gate.
 
-**Cooldown**: the rule that a dependency version is adopted only once it is 14 days old.
+**Cooldown**: the rule that a dependency version is adopted only once it is at least 14 days old.
 _Avoid_: quarantine, embargo, waiting period.
 
-**Session check-in**: the one message per session, after a limit of working time, asking whether medium implementation with multiple commits ahead should upgrade to full.
+**Session check-in**: the once-per-session reminder, sent after a set amount of working time, asking whether a medium-scope task with multiple commits ahead should upgrade to full.
 _Avoid_: reminder, timer, nudge.
 
 **Gate**: a point where work stops for a user decision: the spec crit round, a crit round on three or more review decisions, or AskUserQuestion. The gate hook blocks tool calls while a crit gate is open.
 _Avoid_: checkpoint, approval, sign-off.
 
-**Definition of done**: running the check target, pasting its real output, reporting any review findings fixed or dismissed without stopping, updating README.md, CLAUDE.md, CONTEXT.md, any architecture document, and any finished spec whose decisions changed in the same commit, and writing a plain-language commit message: a subject with the change to the files, and a body with the reason.
+**Definition of done**: running the check target, pasting its real output, reporting any review findings fixed or dismissed without stopping, updating README.md, CLAUDE.md, CONTEXT.md, any architecture document, and any finished spec whose decisions changed in the same commit, and writing a plain-language commit message (a subject stating the change to the files, and a body giving the reason).
 _Avoid_: done criteria, acceptance, DoD.
 
 **Reviewer**: the plugin's subagent that reviews a finished change with fresh context, against its spec and the design rules.
 _Avoid_: critic, auditor, second opinion.
 
-**Cold reader**: a subagent given a draft, a commit message with its staged diff or a reply, with no session context, that reports what it cannot resolve from that alone.
+**Cold reader**: a subagent given a draft (a commit message with its staged diff, or a reply) with no session context, which reports anything it cannot understand from that alone.
 _Avoid_: fresh reader, stranger, second pair of eyes.
 
 **Deletion test**: imagining a module or a test deleted and naming what is lost: complexity that must be repeated in its callers, or a defect that is no longer caught.

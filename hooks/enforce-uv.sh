@@ -10,7 +10,7 @@ Blocked by uv-enforcement hook: $1
 This project uses uv. Use:
   uv run python ...      (NOT python / python3)
   uv add <pkg>           (NOT pip install / uv pip install)
-  uv run <tool> ...      (NOT direct venv binary invocation)
+  uv run <tool> ...      (NOT running a virtual environment binary directly)
   uv tree                (NOT uv pip list)
 
 See CLAUDE.md.

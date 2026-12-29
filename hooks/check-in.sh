@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 # The session check-in: once per session, after the agent has worked for
 # JOHNS_WAY_CHECKIN_MINUTES (60 by default), tells the model to check in
-# when medium implementation still has multiple commits ahead.
+# when a medium-scope task still has multiple commits ahead.
 #
-# Time the agent spends waiting for the user is left out. A wait starts when
-# the turn ends, when an API error or the user stops the turn, when a
-# permission prompt appears, and when the model asks a question. It ends at the
-# next hook event.
-# session-start.sh records the session's start time, and a wait of more than
-# five minutes moves that start time forward by the length of the wait.
+# Time spent waiting for the user is excluded. A wait starts when the turn
+# ends, when an API error or the user interrupts the turn, when a permission
+# prompt appears, or when the model asks a question. It ends at the next hook
+# event. session-start.sh records the session start time, and any wait over
+# five minutes shifts that start time forward by the wait's duration.
 #
 # The script runs on Stop, StopFailure, Interrupt, UserPromptSubmit,
 # PermissionRequest, PreToolUse, and PostToolUse. It delivers the check-in on
-# PostToolUse, the one of those events where additionalContext reaches the
-# model mid-turn.
-# Tests set JOHNS_WAY_NOW to a time in epoch seconds in place of the clock.
+# PostToolUse, the only one of those events where additionalContext reaches
+# the model mid-turn.
+# Tests set JOHNS_WAY_NOW to an epoch timestamp in seconds to stub the clock.
 set -euo pipefail
 
 input=$(cat)
@@ -72,6 +71,6 @@ worked=$(( (now - started) / 60 ))
 touch "$notified_file"
 jq -n --arg minutes "$worked" '{hookSpecificOutput: {hookEventName: "PostToolUse",
     additionalContext: ("Session check-in: the agent has worked for " + $minutes
-        + " minutes in this session. If medium implementation still has multiple commits ahead,"
-        + " stop and ask with AskUserQuestion whether to continue as medium or upgrade to full."
+        + " minutes in this session. If a medium-scope task still has multiple commits ahead,"
+        + " stop and ask with AskUserQuestion whether to stay at medium scope or upgrade to full."
         + " During review, final checks, or other scopes, carry on.")}}'

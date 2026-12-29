@@ -2,7 +2,7 @@
 # Prints the last assistant message from the Stop hook input on stdin.
 # Codex supplies it as last_assistant_message. Claude Code gives a transcript
 # path instead, and the last 400 lines of any transcript hold the final
-# message. Malformed lines are skipped rather than fatal. Always exits 0.
+# message. Malformed lines are skipped instead of causing an error. Always exits 0.
 set -uo pipefail
 input=$(cat)
 if printf '%s' "$input" | jq -e 'has("last_assistant_message")' >/dev/null 2>&1; then

@@ -1,15 +1,15 @@
 # Architecture review playbook
 
-A detection catalogue. Start from a symptom you can see in the code. Each entry gives what it means, the principle behind it, the refactor, and the overcorrection to avoid. Entries are ordered by leverage, matching the priority list in SKILL.md. Jump to the flag you are looking at.
+A detection catalogue. Start from a symptom you can see in the code. Each entry explains what it means, the principle behind it, the refactor, and the overcorrection to avoid. Entries are ordered by leverage, matching the priority list in `SKILL.md`. Jump to the flag you are looking at.
 
 ## Python calibration
 
-The principles are language independent. In Python a few land differently:
+The principles are language-independent, though a few land differently in Python:
 
-- **Hiding is by convention.** A leading underscore is a promise, and duck typing lets callers reach into anything. Judge leakage by reading how data flows, not by where the underscores are.
-- **Type hints are documentation.** Missing hints, bare `Any`, and untyped dicts passed between modules are real obscurity. The type checker proves less than a compiler would, so judge the design itself.
-- **EAFP is idiomatic.** A `try/except` around a dict lookup is ordinary control flow. The target of "define errors out of existence" is an API that raises for a condition it could have made normal, forcing every caller to handle it.
-- **Anaemic design is the common route to a shallow module.** Dataclasses or dicts holding state while the behaviour lives in free functions. `@property` pairs that add interface and hide nothing. `**kwargs` signatures that conceal the real interface.
+- **Hiding is by convention.** A leading underscore is only a promise, and duck typing lets callers reach into anything. Judge leakage by tracing how data flows, not by counting underscores.
+- **Type hints are documentation.** Missing hints, bare `Any`, and untyped dicts passed between modules create real obscurity. Because the type checker proves less than a compiler, judge the design itself.
+- **EAFP ("easier to ask forgiveness than permission") is idiomatic.** A `try/except` around a dict lookup is ordinary Python control flow. "Define errors out of existence" targets APIs that raise for conditions they could have made normal, forcing every caller to handle them.
+- **Anaemic data models are the common route to shallow modules.** Watch for dataclasses or dicts holding state while all behaviour lives in free functions, `@property` pairs that expand the interface while hiding nothing, and `**kwargs` signatures that conceal the real interface.
 
 ## Contents
 
@@ -77,7 +77,7 @@ Related: information leakage, shallow module.
 
 Principle: make the common case simple.
 
-**Symptom.** The common case forces the caller to learn or supply things only the rare case needs. In Python: many required parameters where most callers want the same defaults; an `__init__` demanding configuration objects for the ninety percent case; advanced options inline with everyday ones; `**kwargs` that make the caller guess what is accepted.
+**Symptom.** The common case forces the caller to learn or supply things only the rare case needs. In Python: many required parameters where most callers want the same defaults; an `__init__` demanding configuration objects for 90% of callers; advanced options mixed inline with everyday ones; `**kwargs` that make the caller guess what is accepted.
 
 **Cost.** Every caller pays the learning cost of features they will never use.
 
@@ -107,11 +107,11 @@ Principle: different layer, different abstraction.
 
 **Symptom.** A variable threaded through a chain of functions so that something deep down can use it. Every function in the middle accepts it and passes it on untouched. In Python, the parameter in five signatures along a call path that is only read at the bottom.
 
-**Cost.** Every intervening function depends on a thing that is not theirs, and a new deep-down need means editing the whole chain.
+**Cost.** Every intervening function depends on something it does not use, and any new deep-down need requires editing the whole chain.
 
-**Refactor.** Get the value to where it is needed without threading it through everyone: a context object the relevant code already has, the object that owns the deep code, or for a read-only cross-cutting value a well-scoped module-level configuration. The middle functions stop mentioning it.
+**Refactor.** Deliver the value to where it is needed without threading it through everyone: a context object the relevant code already holds, the object that owns the deep code, or (for a read-only cross-cutting value) a well-scoped module-level configuration. The middle functions stop mentioning it.
 
-**Overcorrection.** A grab-bag context object that accumulates every loosely related value is its own obscurity. Keep context objects coherent and minimal.
+**Overcorrection.** A catch-all context object that accumulates loosely related values creates its own obscurity. Keep context objects coherent and minimal.
 
 Related: pass-through method, information leakage.
 
@@ -133,7 +133,7 @@ Related: shallow module, nonobvious code.
 
 Principle: pull complexity downward.
 
-**Symptom.** A module keeps its own implementation simple by pushing work, decisions, or cleanup onto every caller. In Python: callers must remember to call `close()` because there is no context manager; callers must check a sentinel or status; callers must pass configuration the module could default; the same post-processing appears at every call site because the module returns something half finished.
+**Symptom.** A module keeps its own implementation simple by pushing work, decisions, or cleanup onto every caller. In Python: callers must remember to call `close()` because there is no context manager; callers must check a sentinel or status; callers must pass configuration the module could default; the same post-processing appears at every call site because the module returns something half-finished.
 
 **Cost.** One simplification inside the module is paid for at every call site, and each caller can get it wrong. That is the wrong trade: a simple interface matters more than a simple implementation.
 
@@ -153,7 +153,7 @@ Principle: separate general-purpose and special-purpose code.
 
 **Refactor.** Pull the special-purpose code up into a layer that uses the general mechanism. The general code exposes a case-agnostic interface. The special behaviour is composed on top.
 
-**Overcorrection.** This is in tension with YAGNI. General enough means serving today's needs cleanly. A mechanism made abstract for users who do not exist yet is usually shallower and more obscure.
+**Overcorrection.** This stands in tension with YAGNI (not building for hypothetical future needs). General enough means serving today's needs cleanly; a mechanism made abstract for users who do not exist yet is usually shallower and more obscure.
 
 Related: repetition, complexity exported to callers.
 
@@ -230,15 +230,15 @@ Principle: difficulty of description is a design smell. Treat it as structural.
 
 **Refactor.** Simplify the thing until it is easy to describe. Split mixed responsibilities. Remove the side effect. Make the return total. Narrow the contract.
 
-**Overcorrection.** A subtle algorithm or a hairy external protocol needs real explanation, and that is essential complexity. The smell is length that comes from a muddled design rather than a hard problem.
+**Overcorrection.** A subtle algorithm or a complex external protocol needs real explanation, and that is essential complexity. The smell is length caused by a muddled design rather than a hard problem.
 
 Related: shallow module, conjoined methods, hard to pick a name.
 
 ## 15. Vague name
 
-Principle: choosing names. Only when a name misleads or hides information.
+Principle: choosing names — only when a name misleads or hides information.
 
-**Symptom.** A name that carries little information: `data`, `obj`, `info`, `tmp`, `val`, `result`, `handle`. Worse, a misleading one: a `count` that is an index, a `users` that is one user, or a name that collides in meaning with another.
+**Symptom.** A name that carries little information: `data`, `obj`, `info`, `tmp`, `val`, `result`, `handle`. Worse, a misleading one: a `count` that is actually an index, a `users` variable holding a single user, or a name that collides in meaning with another.
 
 **Cost.** Obscurity. The reader has to look elsewhere to learn what the thing is, and a misleading name plants a wrong assumption that becomes a bug.
 

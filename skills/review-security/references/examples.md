@@ -16,7 +16,7 @@ def show_invoice(invoice_id: int):
 
 **Review (Must):**
 
-The route is authenticated and unauthorised. Any logged-in user can read any invoice by changing the number in the URL, and the ids are sequential, so enumerating every invoice in the system is a loop. Path: log in with a free account, request `/invoices/1` upward. Gain: disclosure of every customer's billing data. This is CWE-639, authorisation bypass through a user-controlled key, and the top category in the OWASP Top 10 for a reason: the check that is missing here is the one every handler has to remember.
+The route checks authentication, not authorisation. Any logged-in user can read any invoice by changing the number in the URL, and because the IDs are sequential, enumerating every invoice in the system takes a simple loop. Path: log in with a free account, request `/invoices/1` upward. Gain: disclosure of every customer's billing data. This is CWE-639 (authorisation bypass through a user-controlled key), and the top category in the OWASP Top 10 for a reason: this is the exact check every handler has to remember.
 
 Adding an `if invoice.account_id != current_user.account_id: abort(403)` line fixes this route and leaves the next route to make the same mistake. The fix that holds is to make the lookup itself scoped, so a handler cannot forget.
 
@@ -87,7 +87,7 @@ def convert(upload_id: str, fmt: str) -> Path:
     return dst
 ```
 
-`upload_id` is the server-generated name the upload was stored under, so the resolved-path check is defence in depth rather than the only line. `fmt` comes from an allowlist, and the allowlist is what makes the format safe to put in a filename. The argument list means a name with a semicolon is a name with a semicolon. The timeout is the Should that came free: an image crafted to make the converter spin now fails after a minute instead of holding the worker.
+`upload_id` is the server-generated name the upload was stored under, so the resolved-path check acts as defence in depth rather than the sole line of defence. `fmt` comes from an allowlist, making it safe to include in a filename. Passing an argument list ensures a filename containing a semicolon is treated literally as a filename, not as shell syntax. Adding a timeout is a free Should-level improvement: a crafted image that stalls the converter now fails after a minute instead of tying up the worker.
 
 ## Example 3: a security check that fails open
 
@@ -136,7 +136,7 @@ require(current_user, "delete", doc)
 delete(doc)
 ```
 
-Unavailable now means unavailable, and the application answers 503 instead of yes. The function raises instead of returning, so a caller cannot forget the check or invert it: the only way past `require` is to be allowed. If the product genuinely needs to keep working through a policy outage, that is a decision for the designer, and the place to make it is a cached decision with a short lifetime, never a default of allow.
+An unavailable policy service now causes the application to return 503 instead of silently allowing the request. Because `require` raises instead of returning a boolean, callers cannot forget the check or invert it: the only way past `require` is to be allowed. If the product genuinely must stay available during a policy outage, that is a decision for the designer, and the right mechanism is a short-lived cached decision — never a default of allow.
 
 ## Example 4: a confused deputy behind a queue
 
@@ -162,7 +162,7 @@ def handle(msg: dict) -> None:
 
 **Review (Must):**
 
-The API handler is a confused deputy. It is authenticated, and it passes on whatever account id the caller typed, and the worker then exports that account with the service's own authority. The user's identity is dropped at the queue. Path: log in as anyone, post `{"account_id": <someone else>, "email": "attacker@example.com"}`. Gain: disclosure of any account's records, delivered by email to an address of the attacker's choosing. CWE-441 in the deputy and CWE-639 in the key.
+The API handler acts as a confused deputy. Although it requires authentication, it forwards whatever account ID the caller supplies, and the worker exports that account using the service's own database credentials. The user's identity is lost at the queue. Path: log in as any user and post `{"account_id": <someone else>, "email": "attacker@example.com"}`. Gain: disclosure of any account's records, emailed to an address the attacker chooses. This combines CWE-441 (confused deputy) and CWE-639 (user-controlled key).
 
 The query is parameterised, so this is a good example of how a weakness survives a review that looks for dangerous calls. There are none. The weakness is in what the message carries: the wrong account id and no principal.
 

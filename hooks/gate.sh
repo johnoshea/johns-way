@@ -32,7 +32,7 @@ open_gate() {
 }
 
 # The last assistant message: supplied directly by Codex and current Claude
-# Code, else read from the transcript tail.
+# Code, otherwise read from the end of the transcript.
 last_message() {
     if printf '%s' "$input" | jq -e 'has("last_assistant_message")' >/dev/null; then
         field .last_assistant_message
@@ -77,7 +77,7 @@ PreToolUse)
 PostToolUse)
     [ "$(field .tool_name)" = Bash ] || exit 0
     grep -Eq '^[[:space:]]*crit([[:space:]]|$)' <<< "$(field .tool_input.command)" || exit 0
-    # A command that runs in the background answers with its task id in place of output.
+    # A command that runs in the background returns its task ID instead of command output.
     task=$(printf '%s' "$input" | jq -r '.tool_response.backgroundTaskId? // ""')
     [ -n "$task" ] || exit 0
     open_gate "crit $task"

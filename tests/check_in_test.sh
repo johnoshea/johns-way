@@ -124,7 +124,7 @@ test_the_check_in_is_delivered_only_on_post_tool_use() {
 
 test_text_in_a_state_file_is_never_run_as_a_command() {
     started_minutes_ago 70
-    # The file names are literal: bash arithmetic would run the command inside them.
+    # The values are written literally: bash arithmetic would execute the embedded command if unvalidated.
     # shellcheck disable=SC2016
     echo 'a[$(touch ran-from-waiting)]' > "$CLAUDE_PLUGIN_DATA/sessions/s1.waiting"
     check_in >/dev/null

@@ -23,20 +23,20 @@ Rules:
 
 Applies to every step above, especially 4 and 5:
 
-- No speculative abstraction. Inline until there are ~3 call sites.
-- No options/config for a single caller. No interface with one implementation.
-- Smallest diff that passes the tests. Prefer deleting code to adding it.
-- No drive-by refactors outside the task's scope — note them, don't do them.
+- Avoid speculative abstraction; keep logic inline until roughly 3 call sites exist.
+- Do not add options or configuration for a single caller, or an interface with only one implementation.
+- Aim for the smallest diff that passes the tests, preferring deletion over addition.
+- Avoid unrelated refactors outside the task's scope — note them instead of doing them.
 - Match the file's existing patterns before inventing new ones.
-- Handle the error states that can occur, not the ones that can't.
-- Explanations: what changed and why in a few sentences, not an essay.
+- Handle error states that can actually occur, not ones that cannot.
+- Keep explanations brief: state what changed and why in a few sentences, not an essay.
 
 ## Definition of done
 
-Before saying "done", "fixed", "works", or opening a PR:
+Before saying "done", "fixed", or "works", or opening a PR:
 - Run: `[TODO: test command]`, `[TODO: typecheck command]`, `[TODO: lint command]`
-- Paste actual output, not a summary of expected output.
-- "Should work" is banned — it was verified, or say explicitly what wasn't and why.
+- Paste the actual output rather than summarising what you expect.
+- Never say "should work" — either verify it, or state explicitly what was skipped and why.
 
 ## Test conventions
 

@@ -5,7 +5,7 @@
 #
 # Skipping hooks is blocked outright. When the repository's own pre-commit
 # hook is ours, git runs the same check, so this hook steps aside rather than
-# run it twice.
+# running it twice.
 set -euo pipefail
 
 script_dir=$(cd "$(dirname "$0")" && pwd)

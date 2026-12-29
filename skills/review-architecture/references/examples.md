@@ -40,7 +40,7 @@ w.close()
 
 **Review:**
 
-This class is shallow, and it pushes its complexity onto every caller. The interface has five public methods, an ordering contract (`open` before writing, `write_header` before `write_row`, `close` at the end) that the caller must remember and the class enforces with a runtime error, and manual resource management. What it hides is joining a list with commas and appending a newline. The interface is more complex than the implementation, which is the definition of a shallow module, and the cost lands at every call site, with a class of bugs waiting in the ordering contract: a forgotten `close` leaks a file, a missed `open` is an `AttributeError`. That is cognitive load and change amplification for almost no abstraction in return.
+This class is shallow and pushes its complexity onto every caller. The interface has five public methods, manual resource management, and an ordering contract (`open` before writing, `write_header` before `write_row`, `close` at the end) that callers must remember and the class enforces only at runtime. All it hides is joining a list with commas and appending a newline. The interface is more complex than the implementation — the definition of a shallow module — and the cost lands at every call site, inviting bugs: a forgotten `close` leaks a file handle, and a missed `open` raises `AttributeError`. That adds cognitive load and change amplification for almost no abstraction in return.
 
 The fix pulls all of that down behind one deep call. The caller has rows and wants a file. Everything else is the module's job.
 
@@ -74,7 +74,7 @@ write_csv_report("out.csv", ["name", "score"],
                  ([r.name, str(r.score)] for r in rows))
 ```
 
-The ordering contract is gone because there is no order to get wrong. The file cannot leak because the `with` owns it. The header-before-rows invariant is structural instead of enforced at runtime. Hand-rolled CSV is gone too, which was its own latent bug the moment a value contained a comma. The interface is now far simpler than the implementation: a deep module. If callers need streaming writes over a long-lived handle, the right shape is a context manager, `with open_csv_report(path, columns) as w: w.write(row)`, which keeps the file-cannot-leak property while supporting incremental writes. Still one concept to learn instead of five.
+The ordering contract is gone because there is no order to get wrong. The file cannot leak because `with` owns it. The header-before-rows invariant is structural rather than enforced at runtime. Manual CSV formatting is gone too, removing a latent bug whenever a value contains a comma. The interface is now far simpler than the implementation: a deep module. If callers need streaming writes over a long-lived handle, the right shape is a context manager (`with open_csv_report(path, columns) as w: w.write(row)`), which preserves leak safety while supporting incremental writes — still one concept to learn instead of five.
 
 ## Example 2: information leakage
 
@@ -205,6 +205,6 @@ There are two honest resolutions, and which one is right depends on a question t
 - **If this layer has no real job,** delete it and let callers depend on `UserRepository` directly.
 - **If a service layer is meant to exist,** to enforce invariants, coordinate several repositories, publish events, or handle authorisation, then give it that job. Right now it is an empty promise of a layer.
 
-Keeping it as-is for symmetry or in case it is needed later is a shallow layer justified by speculation. YAGNI applies.
+Keeping it as-is for symmetry or in case it is needed later is a shallow layer justified by speculation.
 
-One piece of context settles it: is this service a deliberate boundary? If `UserService` is the public seam other modules code against while the repository is free to churn underneath, a thin forwarding layer is a legitimate boundary. Keep it, and document that intent so the next reader leaves it alone. If it is a layer out of habit, it should gain a responsibility or disappear. That distinction, redundant echo versus real boundary, is the whole call here, and it is the kind of thing to ask about rather than bluff. Tell me which it is.
+One piece of context settles it: is this service a deliberate boundary? If `UserService` is the public seam other modules code against while the repository is free to change underneath, a thin forwarding layer is a legitimate boundary — keep it, and document that intent so future readers leave it alone. If it exists only out of habit, give it a real responsibility or remove it. That distinction (redundant echo versus real boundary) is the whole call here, and it is the kind of thing to ask about rather than guess. Tell me which it is.

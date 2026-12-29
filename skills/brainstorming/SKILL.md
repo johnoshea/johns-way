@@ -1,58 +1,58 @@
 ---
 name: brainstorming
-description: Exploring and testing ideas with the user over many turns, before any design exists. One topic per turn in plain chat, with differing ideas and one open question. Consult when the user asks to brainstorm, explore, generate ideas, or validate a concept, and the output is settled ideas rather than code or a design.
+description: Exploring and testing ideas with the user over many turns, before any design exists. One topic per turn in plain chat, with distinct ideas and one open question. Consult when the user asks to brainstorm, explore, generate ideas, or validate a concept, and the output is settled ideas rather than code or a design.
 ---
 
 # Brainstorming
 
-In a brainstorm, you and the user widen the set of ideas and test them before choosing anything. It takes many turns, and the user decides how many. The requirements skill has the opposite goal, and it starts only after the brainstorm ends.
+In a brainstorm, you and the user widen and test ideas before choosing anything. It takes as many turns as the user wants. The `requirements` skill has the opposite goal, and begins only after the brainstorm ends.
 
-Ask every question in plain chat. With a chooser, an open question becomes a pick between your options. AskUserQuestion is only for the confirmation at the end.
+Ask every question in plain chat. Multiple-choice prompts turn an open question into a choice among your options. Use `AskUserQuestion` only for the confirmation at the end.
 
 ## Before the first turn
 
-When a repo or documents exist, read them before the first turn. Look facts up. Never ask the user for one. When `docs/brainstorms/` has a file on this topic, start from it, and open with the first topic under "Decide when fresh".
+If a repository or documents exist, read them before the first turn. Look up facts yourself; never ask the user for them. If `docs/brainstorms/` has a file on this topic, start from it and open with the first item under "Decide when fresh".
 
-The user's request names the topic. Start on it in the first turn, which has the same shape as every other full turn. Open that turn with the idea as you understand it, in two or three lines, for the user to correct. Ask a clarifying question first only when you cannot tell what the topic is. Hold back any design, data model, or list of decisions.
+The user's request names the topic, so start on it in the first turn using the same shape as every other full turn. Open by restating the idea as you understand it in two or three lines so the user can correct it. Ask a clarifying question first only if you cannot tell what the topic is. Hold back any design, data model, or list of decisions.
 
 ## Order of topics
 
-The user has the most energy at the start. By the third turn, list the topics you can see in one line each. Put the big ones first and take them in that order. A topic is big when its answer is hard to undo later, such as what persists and its shape. Keep the small ones for the grouped list below.
+The user has the most energy at the start. By the third turn, list the topics you see in one line each, putting the major ones first and working through them in that order. A topic is major when its answer is hard to undo later, such as what persists and its data shape. Save minor topics for the grouped list below.
 
-When a big topic turns up later, flag it in one line: the topic, and what would be hard to undo. If the user is still writing full answers, take it next. If their answers have become short, set it aside, say so, and carry on with small topics. Take it at once when the user says "now". When the user returns to it, give it a full turn.
+When a major topic comes up later, flag it in one line stating the topic and what would be hard to undo. If the user is still writing full answers, cover it next. If their answers have become brief, set it aside, say so, and continue with minor topics. Cover it immediately if the user says "now", and give it a full turn whenever the user returns to it.
 
 ## Each turn
 
-Take one topic per turn. A full turn has three parts:
+Cover one topic per turn. A full turn has three parts:
 
-- Say in one or two lines what you took from the user's last answer.
-- Offer two or three ideas that differ in kind, each with its cost. Make one of them an idea the user has not mentioned.
+- State in one or two lines what you took from the user's last answer.
+- Offer two or three genuinely different ideas, each with its trade-offs, including at least one the user has not mentioned.
 - End with one open question, without a recommended answer.
 
-After a one-line answer or a bare pick, write a few lines instead: one small question with a suggested answer, so that the user can reply "yes". Keep to that length until the user writes a longer answer. Never comment on the user's energy or suggest a break.
+After a one-line answer or a one-word choice, switch to a few lines instead: one small question with a suggested answer so the user can reply "yes". Keep turns that brief until the user writes a longer answer. Never comment on the user's energy or suggest taking a break.
 
-When only small topics remain, or the user's last two answers add no new idea or constraint, put the small topics in one numbered list. Give each a suggested answer, for the user to correct. Keep big topics out of that list.
+When only minor topics remain, or the user's last two answers add no new ideas or constraints, put the remaining minor topics into a single numbered list with a suggested answer for each so the user can adjust them. Keep major topics out of that list.
 
-Stay on a topic until the user moves on. When the user changes topic or drops one, follow at once. Keep to the scope the user sets. Mention a later phase only when an idea in hand would block it. In a full turn, say which idea you favour only when the user asks.
+Stay on a topic until the user moves on. If the user changes or drops a topic, follow immediately. Stay within the scope the user sets, mentioning a later phase only if a current idea would block it. In a full turn, state which idea you favour only if asked.
 
 ## Challenges
 
-Most turns have no challenge. Challenge an assumption only when you can name what would go wrong in a situation the user described. Leave settled points settled. When the user rejects a challenge, drop it in one line, without a narrower version of it.
+Most turns need no challenge. Challenge an assumption only when you can name what would go wrong in a scenario the user described. Do not revisit settled points. If the user rejects a challenge, drop it in one line without offering a narrower version.
 
 ## Files
 
-Write no files during a brainstorm: no code, no documents, no diagrams, no memory notes. The conversation is the record. The one exception is the file under Ending.
+Do not write any files during a brainstorm: no code, documents, diagrams, or memory notes. The conversation is the record, with one exception under Ending.
 
 ## Ending
 
-Only the user ends a brainstorm. Never propose a design or a next step. Give a design only when the user asks for one.
+Only the user ends a brainstorm. Never propose a design or a next step, and provide a design only when asked.
 
-When the user ends the brainstorm or stops for now, write back in chat:
+When the user ends or pauses the brainstorm, summarise in chat:
 
-- what was settled, with a separate list of any big topic the user settled with a short pick
+- what was settled, listing separately any major topic settled with a brief pick
 - what was dropped, and why
-- what is still open, with the big topics set aside under the heading "Decide when fresh"
+- what remains open, with major topics set aside under the heading "Decide when fresh"
 
-When a big topic is set aside, also save that account to `docs/brainstorms/YYYY-MM-DD-<topic>.md` without asking, and give the user the path. Otherwise write it to a file only when the user asks.
+If any major topic is set aside, also save that summary to `docs/brainstorms/YYYY-MM-DD-<topic>.md` without asking and share the path. Otherwise save a file only when asked.
 
-Ask with AskUserQuestion whether the account is correct, and put any correction in the file too. Route the user's next request as a new request. The settled ideas are the input to the requirements skill. Start no design that depends on a topic under "Decide when fresh" until the user settles it.
+Ask with `AskUserQuestion` whether the summary is accurate, and mirror any corrections in the file. Route the user's next request fresh, using the settled ideas as input to `requirements`. Do not start any design that depends on a topic under "Decide when fresh" until the user settles it.
