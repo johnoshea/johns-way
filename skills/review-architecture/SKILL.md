@@ -23,7 +23,7 @@ Complexity has two causes: **dependencies** (one piece of code cannot be underst
 
 1. Map the modules in scope. A module is anything with an interface and an implementation: a function, class, file, or service. For each, separate what a caller must know from how it works.
 2. At each boundary, ask whether the module is deep or shallow: is the interface much simpler than what it hides?
-3. Trace dependencies. Where does a single decision — a format, unit, schema, or ordering — appear in several modules? That is a change-amplification fault line and usually the top finding.
+3. Trace dependencies, including in tests. Where does a single decision — a format, unit, schema, ordering, or internal seam — appear in several modules or across tests? That is a change-amplification fault line and usually the top finding.
 4. Only then drop to methods, comments, and names, and only where they create real cognitive load. For each major module, ask whether a new developer could guess how to use it without reading the implementation; if not, pinpoint the obscurity.
 5. Calibrate to the language in scope rather than fighting its idioms (the playbook includes notes for Python).
 

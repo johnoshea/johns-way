@@ -31,7 +31,7 @@ Before presenting the draft, review it critically and check for:
 - Ambiguity an implementer would have to guess at.
 - Scope creep: anything that belongs in a separate change, any component or task not needed for the Problem paragraph, or anything implied by the problem but missing from the approach.
 - Feasibility against the actual codebase — read the files the approach touches.
-- Tasks too large for one commit, or tasks whose tests are not stated.
+- Tasks too large for one commit, tasks whose tests are not stated, or stated tests that target internals rather than the interfaces in Approach or fail the deletion test in `tdd`.
 
 Fix contradictions, ambiguity, code mismatches, and oversized or untested tasks directly in the draft before committing. Ask the user with `AskUserQuestion` only when pushback uncovers a genuine scope or product choice, and wait before opening the gate.
 

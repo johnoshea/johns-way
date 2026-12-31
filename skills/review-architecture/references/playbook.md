@@ -30,6 +30,7 @@ The principles are language-independent, though a few land differently in Python
 15. [Vague name](#15-vague-name)
 16. [Hard to pick a name](#16-hard-to-pick-a-name)
 17. [Nonobvious code](#17-nonobvious-code)
+18. [Tests coupled to internals](#18-tests-coupled-to-internals)
 
 ## 1. Shallow module
 
@@ -275,3 +276,17 @@ Principle: code should be obvious. The catch-all for obscurity.
 **Overcorrection.** Obvious is relative to a competent reader of this codebase. Idiomatic constructs stay idiomatic. A subtle algorithm may be irreducibly non-obvious, and there a clear comment beats a forced rewrite.
 
 Related: vague name, conjoined methods, hard to describe.
+
+## 18. Tests coupled to internals
+
+Principle: test module interfaces, not internal structure.
+
+**Symptom.** Harmless refactors break tests even though observable behaviour did not change, or the suite accumulates thousands of low-signal unit tests. Common shapes: tests calling private helpers or shallow seams directly instead of the owning module's interface; mocks on collaborators the codebase owns; boundary fakes asserting exact call sequences or query/command strings whose order or phrasing is incidental; tests that construct a plain dataclass, DTO, or config object and read its fields or defaults straight back; clusters of tests left behind after refactoring merged branches or deepened a module.
+
+**Cost.** Change amplification — every internal cleanup requires editing tests — and cognitive load, as real regressions hide inside noisy test failures and slow suites.
+
+**Refactor.** Move assertions up to the deeper module's public interface. Fake only unowned boundaries (network, clock, filesystem, external processes), asserting observable outcomes or final state and checking call order only when order is part of the contract. Delete or merge tests that fail the deletion test in `tdd` (including redundant tests left over after simplifying branches).
+
+**Overcorrection.** Deleting boundary or regression tests whose distinct defect is non-obvious at first glance. Before deleting a test, run the deletion test: if removing it leaves a real branch or boundary defect uncaught by any remaining test, keep it and rewrite only its coupling to internals.
+
+Related: shallow module, information leakage, temporal decomposition.

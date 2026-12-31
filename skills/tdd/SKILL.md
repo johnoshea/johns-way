@@ -9,20 +9,20 @@ Follow this loop for every code change:
 
 1. Write the test list: the concrete behaviours this change must have, each paired with the defect its test catches. For a spec task, use the tests listed in the task; for a bug, start with one test that reproduces it. If an item expects an error, ask whether changing the contract could make that case normal. Keep genuine failures on the list.
 2. Pick one item and write it as a runnable test.
-3. Run it and watch it fail, showing the failing output. A test that passes immediately is testing nothing — fix the test.
+3. Run it and watch it fail on missing behaviour (not just a missing import or stub), showing the failing output. A test that passes immediately is testing nothing — fix the test.
 4. Write the minimum code needed to make it pass alongside all earlier tests.
-5. Refactor as a separate step, with all tests green before and after, applying `design-rules`.
+5. Refactor as a separate step, with all tests green before and after, applying `design-rules`. Delete or merge any test that collapsing branches or deepening an interface made redundant.
 6. Cross the item off and repeat until the list is empty.
 
 Rules:
 
 - Work on one failing test at a time.
-- When an existing test fails, fix the code. Change a test only when the test itself is wrong, and explain why in the commit body. Loosening an assertion, updating an expected value to match broken output, and skipping a test all count as changing the test.
+- When an existing test fails, fix the code. Change or delete a test only when the test itself is wrong or simplifying the code removed the branch it covered, and explain why in the commit body. Loosening an assertion, updating an expected value to match broken output, and skipping a test all count as changing the test.
 - Start every bug fix with a failing test that reproduces the bug, then write the fix.
 - Scale the loop to the change. Work through a list for a feature, write one test for a one-line fix, and write no new tests for a pure refactor with no behaviour change (such as a rename) where existing tests already cover it.
 - If a test is awkward to write, the interface is wrong. Fix the interface instead of writing a contorted test.
 - Test through the module's public interface. A test that reaches past it into internal details is testing the wrong thing.
-- Never mock code you own. Fake only boundaries you do not own: the network, the clock, the filesystem, or external processes.
+- Never mock code you own. Fake only boundaries you do not own: the network, the clock, the filesystem, or external processes. Assert observable outcomes or final state on the fake, and assert call order only when order is part of the contract.
 - Match the project's existing test layout and naming; read a neighbouring test file before writing your first test.
 
 ## What a test proves
@@ -31,7 +31,7 @@ A test earns its place when a plausible defect in the code under test would make
 
 Test shapes that cannot fail:
 
-- Assertions that hold by construction: comparing a value with itself, checking `isinstance` on an object the test just created, or checking `is not None` when the exact value is known.
+- Assertions that hold by construction: comparing a value with itself, reading fields or defaults back off a plain data type or config with no custom logic, checking `isinstance` on an object the test just created, or checking `is not None` when the exact value is known.
 - Expected values computed with the same logic as the production code — write the literal instead.
 - Assertions satisfied by a fake's fixed return value regardless of what the code under test does.
 - Error checks that accept any exception.
