@@ -131,7 +131,7 @@ The commits serve as the progress record, so the spec is never edited to track p
 | routing | In every session, loaded by the SessionStart hook. Defines the scopes and the definition of done |
 | requirements | Before designing medium or full work. The agent restates the purpose so you can correct it, then asks numbered questions in rounds, each with a recommended answer |
 | spec | For full work. The agent sketches two approaches, writes the spec, fixes issues found during a self-review pass, and notifies you for review |
-| tdd | For every code change. Covers the Canon TDD loop, pruning redundant tests during refactoring, and the deletion test that every test must pass |
+| tdd | For every code change. Covers the Canon TDD loop, pruning vacuous tests during refactoring, and the deletion test that every test must pass |
 | implementing | While working through a task list. Covers one commit per task, resuming in a later session, and amending a spec when it proves wrong |
 | debugging | For any bug or failing test. The agent finds the root cause before writing a fix |
 | reviewing-own-work | After the last commit of medium or full work. The agent dispatches the reviewer, fixes agreed in-design findings, and stops only when a finding needs your decision (`AskUserQuestion` for 1–2, `crit` for 3+) |

@@ -11,7 +11,7 @@ Follow this loop for every code change:
 2. Pick one item and write it as a runnable test.
 3. Run it and watch it fail on missing behaviour (not just a missing import or stub), showing the failing output. A test that passes immediately is testing nothing — fix the test.
 4. Write the minimum code needed to make it pass alongside all earlier tests.
-5. Refactor as a separate step, with all tests green before and after, applying `design-rules`. Delete or merge any test that collapsing branches or deepening an interface made redundant.
+5. Refactor as a separate step, with all tests green before and after, applying `design-rules`. Delete or merge any test that collapsing branches or deepening an interface made vacuous.
 6. Cross the item off and repeat until the list is empty.
 
 Rules:

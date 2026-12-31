@@ -285,7 +285,7 @@ Principle: test module interfaces, not internal structure.
 
 **Cost.** Change amplification — every internal cleanup requires editing tests — and cognitive load, as real regressions hide inside noisy test failures and slow suites.
 
-**Refactor.** Move assertions up to the deeper module's public interface. Fake only unowned boundaries (network, clock, filesystem, external processes), asserting observable outcomes or final state and checking call order only when order is part of the contract. Delete or merge tests that fail the deletion test in `tdd` (including redundant tests left over after simplifying branches).
+**Refactor.** Move assertions up to the deeper module's public interface. Fake only unowned boundaries (network, clock, filesystem, external processes), asserting observable outcomes or final state and checking call order only when order is part of the contract. Delete or merge vacuous tests that fail the deletion test in `tdd`, including tests left behind after simplifying branches.
 
 **Overcorrection.** Deleting boundary or regression tests whose distinct defect is non-obvious at first glance. Before deleting a test, run the deletion test: if removing it leaves a real branch or boundary defect uncaught by any remaining test, keep it and rewrite only its coupling to internals.
 

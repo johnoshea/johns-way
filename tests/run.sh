@@ -16,7 +16,7 @@ trap 'rm -rf "$work"' EXIT
 
 if [ ! -d "${JOHNS_WAY_TEMPLATE_REPO:-}" ]; then
     mkdir "$work/template-repo"
-    (cd "$work/template-repo" && init_repo)
+    (cd "$work/template-repo" && set -e && init_repo) || exit 1
     export JOHNS_WAY_TEMPLATE_REPO="$work/template-repo"
 fi
 
