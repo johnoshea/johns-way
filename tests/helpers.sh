@@ -32,14 +32,22 @@ assert_not_contains() {
     fi
 }
 
-# Creates a git repository in the current directory with one commit.
-make_repo() {
+init_repo() {
     git init -q .
     git config user.email test@example.com
     git config user.name Test
     echo "# readme" > README.md
     git add README.md
     git commit -q -m "Initial commit"
+}
+
+# Creates a git repository in the current directory with one commit.
+make_repo() {
+    if [ -d "${JOHNS_WAY_TEMPLATE_REPO:-}" ]; then
+        cp -R "$JOHNS_WAY_TEMPLATE_REPO/.git" "$JOHNS_WAY_TEMPLATE_REPO/README.md" .
+    else
+        init_repo
+    fi
 }
 
 # Writes a spec with three tasks to docs/specs/$1 and commits it.
