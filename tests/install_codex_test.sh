@@ -24,19 +24,19 @@ EOF
     chmod +x fake-bin/codex
     export INSTALL_LOG="$PWD/install.log"
     export PATH="$PWD/fake-bin:$PATH"
-    bash 'checkout with spaces/bin/johns-way-install-codex'
+    bash 'checkout with spaces/bin/johns-way-install-codex' >/dev/null
     local plugin='checkout with spaces/.local/codex/plugins/johns-way'
     local first_version
     first_version=$(jq -r .version "$plugin/.codex-plugin/plugin.json")
-    assert_eq old "$(cat "$plugin/skills/example/SKILL.md")" || return 1
+    assert_eq old "$(cat "$plugin/skills/example/SKILL.md")"
     echo new > 'checkout with spaces/skills/example/SKILL.md'
     rm 'checkout with spaces/skills/example/deleted.md'
-    bash 'checkout with spaces/bin/johns-way-install-codex'
-    assert_eq new "$(cat "$plugin/skills/example/SKILL.md")" || return 1
-    [ ! -e "$plugin/skills/example/deleted.md" ] || return 1
-    [ ! -e "$plugin/.local" ] || return 1
-    [ "$first_version" != "$(jq -r .version "$plugin/.codex-plugin/plugin.json")" ] || return 1
-    assert_eq "$(cat "$root/.codex-plugin/plugin.json")" "$(cat 'checkout with spaces/.codex-plugin/plugin.json')" || return 1
+    bash 'checkout with spaces/bin/johns-way-install-codex' >/dev/null
+    assert_eq new "$(cat "$plugin/skills/example/SKILL.md")"
+    [ ! -e "$plugin/skills/example/deleted.md" ]
+    [ ! -e "$plugin/.local" ]
+    [ "$first_version" != "$(jq -r .version "$plugin/.codex-plugin/plugin.json")" ]
+    assert_eq "$(cat "$root/.codex-plugin/plugin.json")" "$(cat 'checkout with spaces/.codex-plugin/plugin.json')"
     assert_contains "$(cat install.log)" 'plugin add johns-way@johns-way-local'
 }
 

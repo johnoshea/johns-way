@@ -109,9 +109,11 @@ exec "$real_agy" "\$@"
 EOF
     chmod +x fake-bin/agy
 
+    local expected_skills
+    expected_skills=$(printf '%s\n' checkout/skills/*/SKILL.md | wc -l | tr -d ' ')
     PATH="$PWD/fake-bin:$PATH" bash checkout/bin/johns-way-install-antigravity
     out=$("$real_agy" plugin validate --strict checkout/.local/antigravity/johns-way)
-    assert_contains "$out" "skills 19"
+    assert_contains "$out" "skills $expected_skills"
     assert_contains "$out" "agents 1"
     assert_contains "$out" "rules 1"
     assert_contains "$out" "hooks 1"

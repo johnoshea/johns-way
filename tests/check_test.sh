@@ -15,7 +15,7 @@ test_repo_without_a_check_target_passes() {
 
 test_justfile_check_recipe_passing() {
     make_repo
-    printf 'check:\n    true\n' > justfile
+    printf 'check:\n    @true\n' > justfile
     check
 }
 

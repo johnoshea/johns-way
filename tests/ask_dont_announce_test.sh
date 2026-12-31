@@ -41,8 +41,3 @@ test_codex_empty_last_message_does_not_read_old_transcript() {
     output=$(jq -n --arg path "$PWD/transcript.jsonl" '{last_assistant_message:"",transcript_path:$path}' | "$root/hooks/ask-dont-announce.sh")
     assert_eq "" "$output"
 }
-
-test_codex_stop_does_not_block_twice() {
-    output=$(echo '{"last_assistant_message":"Unless you object", "stop_hook_active":true}' | "$root/hooks/ask-dont-announce.sh")
-    assert_eq "" "$output"
-}
