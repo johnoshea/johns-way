@@ -15,11 +15,11 @@ version=$3
 case "$kind" in
     pypi)
         curl -fsS --max-time 15 "https://pypi.org/pypi/$name/$version/json" \
-            | jq -er '[.urls[].upload_time_iso_8601] | sort | .[0]'
+            | jq -er '[.urls[].upload_time_iso_8601] | sort | first // empty'
         ;;
     action)
         # A ref is a full commit SHA, a tag, or a branch.
-        if [[ $version =~ ^[0-9a-f]{40}$ ]]; then
+        if [[ $version =~ ^[0-9a-fA-F]{40}$ ]]; then
             sha=$version
         else
             object=$(gh api "repos/$name/git/ref/tags/$version" 2>/dev/null \
